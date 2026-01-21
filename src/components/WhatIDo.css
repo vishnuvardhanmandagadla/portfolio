@@ -213,25 +213,20 @@
     will-change: transform;
   }
 
-  .what-i-do-word:nth-child(1) { 
+  .what-i-do-word:nth-child(1) {
     font-size: clamp(3.5rem, 8vw, 7rem);
-    animation-delay: 0.1s;
   }
-  .what-i-do-word:nth-child(2) { 
+  .what-i-do-word:nth-child(2) {
     font-size: clamp(3.8rem, 8.5vw, 7.5rem);
-    animation-delay: 0.2s;
   }
-  .what-i-do-word:nth-child(3) { 
+  .what-i-do-word:nth-child(3) {
     font-size: clamp(4rem, 9vw, 8rem);
-    animation-delay: 0.3s;
   }
-  .what-i-do-word:nth-child(4) { 
+  .what-i-do-word:nth-child(4) {
     font-size: clamp(3.6rem, 8.2vw, 7.2rem);
-    animation-delay: 0.4s;
   }
-  .what-i-do-word:nth-child(5) { 
+  .what-i-do-word:nth-child(5) {
     font-size: clamp(3.7rem, 8.3vw, 7.3rem);
-    animation-delay: 0.5s;
   }
   
   @keyframes swipeUp {
@@ -239,15 +234,14 @@
       transform: translateY(0);
     }
   }
-  
-  /* Scroll-triggered animation - intro animation unchanged */
-  .what-i-do.in-view .what-i-do-word {
+
+  /* Animation triggers when individual word is 50% visible */
+  .what-i-do-word.word-visible {
     animation: swipeUp 1.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-    animation-fill-mode: forwards;
   }
-  
-  /* Ensure animation doesn't run until in view */
-  .what-i-do:not(.in-view) .what-i-do-word {
+
+  /* Ensure animation doesn't run until word is visible */
+  .what-i-do-word:not(.word-visible) {
     animation: none;
     transform: translateY(100%);
   }
@@ -277,31 +271,20 @@
       transform: translateY(100%);
     }
   
-    .what-i-do-word:nth-child(1) { 
+    .what-i-do-word:nth-child(1) {
       font-size: clamp(2.3rem, 9vw, 4.5rem);
-      animation-delay: 0.1s;
     }
-    .what-i-do-word:nth-child(2) { 
+    .what-i-do-word:nth-child(2) {
       font-size: clamp(2.5rem, 9.5vw, 5rem);
-      animation-delay: 0.15s;
     }
-    .what-i-do-word:nth-child(3) { 
+    .what-i-do-word:nth-child(3) {
       font-size: clamp(2.8rem, 11vw, 5.5rem);
-      animation-delay: 0.2s;
     }
-    .what-i-do-word:nth-child(4) { 
+    .what-i-do-word:nth-child(4) {
       font-size: clamp(2.4rem, 9.2vw, 4.7rem);
-      animation-delay: 0.25s;
     }
-    .what-i-do-word:nth-child(5) { 
+    .what-i-do-word:nth-child(5) {
       font-size: clamp(2.5rem, 9.3vw, 4.8rem);
-      animation-delay: 0.3s;
-    }
-  
-    @keyframes swipeUp {
-      to {
-        transform: translateY(0);
-      }
     }
   }
   
@@ -329,24 +312,19 @@
       transform: translateY(100%);
     }
   
-    .what-i-do-word:nth-child(1) { 
+    .what-i-do-word:nth-child(1) {
       font-size: clamp(1.8rem, 10vw, 3.8rem);
-      animation-delay: 0.1s;
     }
-    .what-i-do-word:nth-child(2) { 
+    .what-i-do-word:nth-child(2) {
       font-size: clamp(2rem, 11vw, 4.2rem);
-      animation-delay: 0.15s;
     }
-    .what-i-do-word:nth-child(3) { 
+    .what-i-do-word:nth-child(3) {
       font-size: clamp(2.2rem, 13vw, 4.8rem);
-      animation-delay: 0.2s;
     }
-    .what-i-do-word:nth-child(4) { 
+    .what-i-do-word:nth-child(4) {
       font-size: clamp(1.9rem, 10.5vw, 4rem);
-      animation-delay: 0.25s;
     }
-    .what-i-do-word:nth-child(5) { 
+    .what-i-do-word:nth-child(5) {
       font-size: clamp(2rem, 10.8vw, 4.1rem);
-      animation-delay: 0.3s;
     }
   }

@@ -342,10 +342,6 @@
   transition: all 0.3s ease;
 }
 
-.resume-text-container:hover {
-  opacity: 0.7;
-}
-
 .resume-text {
   writing-mode: vertical-rl;
   text-orientation: mixed;
@@ -356,16 +352,91 @@
   letter-spacing: 0.15em;
   text-transform: uppercase;
   line-height: 1.5;
-  transition: all 0.3s ease;
   user-select: none;
   -webkit-user-select: none;
   opacity: 0.8;
+  position: relative;
 }
 
-.resume-text-container:hover .resume-text {
-  opacity: 1;
+.resume-first-layer,
+.resume-second-layer {
+  display: inline;
+}
+
+.resume-first-layer {
+  position: relative;
+}
+
+.resume-second-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
   color: #63133b;
   font-weight: 700;
+}
+
+.resume-letter {
+  display: inline-block;
+  overflow: hidden;
+  height: 1em;
+  line-height: 1;
+  vertical-align: top;
+}
+
+.resume-letter span {
+  display: inline-block;
+}
+
+/* First layer - visible by default */
+.resume-first-layer .resume-letter span {
+  transform: translateX(0);
+}
+
+/* Second layer - hidden below by default */
+.resume-second-layer .resume-letter span {
+  transform: translateX(100%);
+}
+
+/* Hover state - roll up animation */
+.resume-text-container.hovered .resume-first-layer .resume-letter span {
+  animation: rollOutUp 0.25s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+.resume-text-container.hovered .resume-second-layer .resume-letter span {
+  animation: rollInUp 0.25s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+/* Unhover state - continue rolling up (not reverse) */
+.resume-text-container.unhovered .resume-first-layer .resume-letter span {
+  animation: rollBackInUp 0.25s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+.resume-text-container.unhovered .resume-second-layer .resume-letter span {
+  animation: rollBackOutUp 0.25s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+@keyframes rollOutUp {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@keyframes rollInUp {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes rollBackInUp {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes rollBackOutUp {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+.resume-text-container.hovered .resume-text {
+  opacity: 1;
 }
 
 /* Resume Download Button - Mobile Only */

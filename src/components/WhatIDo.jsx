@@ -10,7 +10,9 @@ const WhatIDo = () => {
   const [isInView, setIsInView] = useState(false);
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [headingLeft, setHeadingLeft] = useState('8%');
+  const [visibleWords, setVisibleWords] = useState([]); // Track which words are visible
 
+  // Observer for the section (for heading alignment and other effects)
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -36,6 +38,39 @@ const WhatIDo = () => {
       }
     };
   }, []);
+
+  // Individual observer for each word - triggers at 50% visibility
+  useEffect(() => {
+    const wordObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const index = parseInt(entry.target.dataset.wordIndex, 10);
+          if (entry.isIntersecting && !visibleWords.includes(index)) {
+            setVisibleWords((prev) => [...prev, index]);
+          }
+        });
+      },
+      {
+        threshold: 0.5, // 50% visibility
+        rootMargin: "0px",
+      }
+    );
+
+    // Observe each word wrapper
+    wordWrapperRefs.current.forEach((ref) => {
+      if (ref) {
+        wordObserver.observe(ref);
+      }
+    });
+
+    return () => {
+      wordWrapperRefs.current.forEach((ref) => {
+        if (ref) {
+          wordObserver.unobserve(ref);
+        }
+      });
+    };
+  }, [visibleWords]);
 
   // Calculate heading position to align with words
   useEffect(() => {
@@ -160,8 +195,8 @@ const WhatIDo = () => {
       
       <div ref={containerRef} className="what-i-do-container">
         {words.map((word, index) => (
-          <div 
-            key={index} 
+          <div
+            key={index}
             ref={(el) => (wordWrapperRefs.current[index] = el)}
             className={`what-i-do-word-wrapper ${hoveredIndex === index ? 'hovered' : ''}`}
             onMouseEnter={() => handleMouseEnter(index)}
@@ -169,10 +204,7 @@ const WhatIDo = () => {
             data-word-index={index}
           >
             <div
-              className="what-i-do-word"
-              style={{
-                animationDelay: `${index * 0.1 + 0.1}s`,
-              }}
+              className={`what-i-do-word ${visibleWords.includes(index) ? 'word-visible' : ''}`}
             >
               {word}
             </div>

@@ -8,6 +8,42 @@ const RIPPLE_GROWTH_RATE = 0.012;
 const RIPPLE_MAX_PROGRESS = 1.2;
 const HERO_RIPPLE_LIFETIME = 1600;
 
+// Resume text component with rolling letter animation
+const ResumeText = ({ onClick }) => {
+  const [hoverState, setHoverState] = useState('idle'); // 'idle' | 'hovered' | 'unhovered'
+
+  const handleMouseEnter = () => setHoverState('hovered');
+  const handleMouseLeave = () => setHoverState('unhovered');
+
+  return (
+    <div
+      className={`resume-text-container ${hoverState}`}
+      onClick={onClick}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      <div className="resume-text">
+        {/* First Layer */}
+        <span className="resume-first-layer">
+          {"RESUME".split("").map((letter, index) => (
+            <span key={index} className="resume-letter">
+              <span style={{ animationDelay: `${index * 0.03}s` }}>{letter}</span>
+            </span>
+          ))}
+        </span>
+        {/* Second Layer */}
+        <span className="resume-second-layer">
+          {"RESUME".split("").map((letter, index) => (
+            <span key={index} className="resume-letter">
+              <span style={{ animationDelay: `${index * 0.03}s` }}>{letter}</span>
+            </span>
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 // Memoize shape generation function
 const generateNonCollidingShapes = (count) => {
   const newShapes = [];
@@ -491,9 +527,7 @@ const Hero = memo(({ onScrollToContact, isLoaderDone = false }) => {
       </div>
 
       {/* Resume Text - Bottom Right Corner, Vertical */}
-      <div className="resume-text-container" onClick={downloadResume}>
-        <div className="resume-text">RESUME</div>
-      </div>
+      <ResumeText onClick={downloadResume} />
     </section>
   );
 });
