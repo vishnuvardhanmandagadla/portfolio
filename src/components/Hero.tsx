@@ -28,15 +28,15 @@ export default function Hero() {
         className="z-[1]"
       />
 
-      {/* Layer 1 — fc-decoration corners */}
+      {/* Layer 1 — fc-decoration at bottom corners, bleeding outward
+          (Firecrawl positions theirs at `bottom-0 -left-380`, mirrored on the right). */}
       <FcDecoration
-        className="absolute left-2 top-32 z-[2] hidden md:block sm:left-8"
-        width={200} height={140} rows={11} cols={20} focus="bottom-centre"
+        className="pointer-events-none absolute -bottom-2 -left-24 z-[2] hidden md:block lg:-left-44"
+        width={300} height={170}
       />
-      <FcDecoration
-        className="absolute right-2 top-32 z-[2] hidden md:block sm:right-8"
-        width={200} height={140} rows={11} cols={20} focus="bottom-centre"
-      />
+      <div className="pointer-events-none absolute -bottom-2 -right-24 z-[2] hidden md:block lg:-right-44 -scale-x-100">
+        <FcDecoration width={300} height={170} />
+      </div>
 
       {/* Layer 2 — content */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-16 sm:px-10 sm:py-24">

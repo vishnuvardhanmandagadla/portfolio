@@ -68,7 +68,7 @@ html, body {
 
 /* ─────────────────────────────────────────────────────────
    Animation 4 — Hero scraping highlight (orange border pulse)
-   Cycles a bordered overlay between border-loud and heat-100.
+   Verbatim from Firecrawl source: 1s linear infinite.
    ───────────────────────────────────────────────────────── */
 @keyframes hero-scraping-highlight-before {
   0%   { border-color: var(--border-loud); opacity: 1; }
@@ -77,7 +77,7 @@ html, body {
   100% { border-color: var(--border-loud); opacity: 1; }
 }
 .hero-scraping-highlight {
-  animation: hero-scraping-highlight-before 4s ease-in-out infinite;
+  animation: hero-scraping-highlight-before 1s linear infinite;
 }
 
 /* ─────────────────────────────────────────────────────────
