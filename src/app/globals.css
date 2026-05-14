@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f4ee;
+  --foreground: #0a0a0a;
+  --muted: #6b6b6b;
+  --line: #e6e1d6;
+  --accent: #e85322;
+  --accent-soft: #fbe9d9;
+  --surface: #ffffff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-surface: var(--surface);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html, body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Subtle dotted grid background */
+.bg-dot-grid {
+  background-image: radial-gradient(circle, rgba(10, 10, 10, 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Marquee animation for the proof bar */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+
+/* Caret blink for terminal strip */
+@keyframes caret {
+  0%, 50%   { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+.caret { animation: caret 1.05s steps(1) infinite; }
+
+/* Fade-up entry */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fade-up-1 { animation-delay: 0.05s; }
+.fade-up-2 { animation-delay: 0.18s; }
+.fade-up-3 { animation-delay: 0.32s; }
+.fade-up-4 { animation-delay: 0.46s; }
+.fade-up-5 { animation-delay: 0.6s; }
+
+/* Travelling ember dot along a dotted divider */
+@keyframes emberRun {
+  0%   { left: 0%;   opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+.ember-run { animation: emberRun 6.5s linear infinite; }
+
+/* Pulsing glow ring for status dots */
+@keyframes pulseGlow {
+  0%   { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
+  70%  { box-shadow: 0 0 0 10px rgba(16,185,129,0); }
+  100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+}
+.pulse-glow { animation: pulseGlow 1.8s ease-out infinite; }
+
+/* Soft heat-haze shimmer behind the headline highlight */
+@keyframes accentShift {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+.accent-shift {
+  background: linear-gradient(120deg,
+    var(--accent-soft) 0%,
+    rgba(254, 222, 130, 0.85) 50%,
+    var(--accent-soft) 100%);
+  background-size: 220% 100%;
+  animation: accentShift 6s ease-in-out infinite;
+}
+
+/* Bracket counter tick animation (used in [01/04] indicators) */
+@keyframes counterTick {
+  0%, 100% { color: var(--muted); }
+  50%      { color: var(--accent); }
+}
+.counter-tick { animation: counterTick 4s ease-in-out infinite; }
