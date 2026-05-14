@@ -45,3 +45,6 @@ tmpclaude-*
 nul
 pglite-debug.log
 
+# Third-party research dumps (not our code, do not commit)
+_research/
+

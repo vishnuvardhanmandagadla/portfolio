@@ -1,13 +1,31 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────
+   Firecrawl-aligned design tokens
+   ───────────────────────────────────────────────────────── */
 :root {
-  --background: #f7f4ee;
+  --background: #fafafa;
+  --background-base: #fafafa;
   --foreground: #0a0a0a;
   --muted: #6b6b6b;
-  --line: #e6e1d6;
-  --accent: #e85322;
-  --accent-soft: #fbe9d9;
+
+  /* Borders graded by loudness — Firecrawl uses two */
+  --border-faint: rgba(0, 0, 0, 0.08);
+  --border-loud:  rgba(0, 0, 0, 0.20);
+  --line: var(--border-faint);
+
+  /* Surface tints */
   --surface: #ffffff;
+  --surface-alpha-72: rgba(255, 255, 255, 0.72);
+
+  /* Heat palette — orange accent system */
+  --heat-100: #e95219;     /* primary */
+  --heat-200: #d9785f;     /* claude-pulse */
+  --heat-300: #f48a2a;
+  --heat-soft: #fde7d8;
+
+  --accent: var(--heat-100);
+  --accent-soft: var(--heat-soft);
 }
 
 @theme inline {
@@ -15,9 +33,14 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-border-faint: var(--border-faint);
+  --color-border-loud: var(--border-loud);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-surface: var(--surface);
+  --color-heat-100: var(--heat-100);
+  --color-heat-200: var(--heat-200);
+  --color-heat-300: var(--heat-300);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -35,41 +58,132 @@ html, body {
   color: #fff;
 }
 
-/* Subtle dotted grid background */
+/* Subtle dotted grid background — kept for non-hero sections */
 .bg-dot-grid {
-  background-image: radial-gradient(circle, rgba(10, 10, 10, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(10, 10, 10, 0.06) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 
-/* Marquee animation for the proof bar */
+/* ─────────────────────────────────────────────────────────
+   Animation 4 — Hero scraping highlight (orange border pulse)
+   Cycles a bordered overlay between border-loud and heat-100.
+   ───────────────────────────────────────────────────────── */
+@keyframes hero-scraping-highlight-before {
+  0%   { border-color: var(--border-loud); opacity: 1; }
+  40%  { border-color: var(--heat-100);     opacity: 0.25; }
+  80%  { border-color: var(--border-loud); opacity: 1; }
+  100% { border-color: var(--border-loud); opacity: 1; }
+}
+.hero-scraping-highlight {
+  animation: hero-scraping-highlight-before 4s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────────────────
+   Animation 6 — Slow 32s spin (and counter-rotation for kids)
+   ───────────────────────────────────────────────────────── */
+@keyframes spinForward {
+  to { transform: rotate(360deg); }
+}
+@keyframes spinReverse {
+  to { transform: rotate(-360deg); }
+}
+.spin-32       { animation: spinForward 32s linear infinite; }
+.spin-32-rev   { animation: spinReverse 32s linear infinite; }
+
+/* ─────────────────────────────────────────────────────────
+   Animation 8 — Cursor blink (input fields, terminal)
+   ───────────────────────────────────────────────────────── */
+@keyframes cursor-blink {
+  0%, 100% { opacity: 0; }
+  50%      { opacity: 1; }
+}
+.cursor-blink { animation: cursor-blink 0.7s ease infinite; }
+
+/* ─────────────────────────────────────────────────────────
+   Animation 9 — Snowfall sparkles (fall + rotate + fade)
+   ───────────────────────────────────────────────────────── */
+@keyframes snowfall {
+  0%   { opacity: 0.7; transform: translateY(0px) rotate(0deg); }
+  100% { opacity: 0;   transform: translateY(60px) rotate(180deg); }
+}
+
+/* ─────────────────────────────────────────────────────────
+   Animation 10 — Claude pulse (warm inward glow)
+   ───────────────────────────────────────────────────────── */
+@keyframes claude-pulse {
+  0%, 100% {
+    box-shadow:
+      rgba(217, 119, 87, 0.50) 0 0 10px inset,
+      rgba(217, 119, 87, 0.30) 0 0 20px inset,
+      rgba(217, 119, 87, 0.10) 0 0 30px inset;
+  }
+  50% {
+    box-shadow:
+      rgba(217, 119, 87, 0.70) 0 0 15px inset,
+      rgba(217, 119, 87, 0.50) 0 0 25px inset,
+      rgba(217, 119, 87, 0.20) 0 0 35px inset;
+  }
+}
+.claude-pulse { animation: claude-pulse 2s ease-in-out infinite; }
+
+/* ─────────────────────────────────────────────────────────
+   Animation 11 — AI chat shine sweep
+   ───────────────────────────────────────────────────────── */
+@keyframes ai-chats-chat-shine {
+  0%        { background-position: 100% 0; }
+  50%, 100% { background-position: -100% 0; }
+}
+.ai-chat-shine {
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: ai-chats-chat-shine 2.4s ease-in-out infinite;
+}
+
+/* ─────────────────────────────────────────────────────────
+   Animation 12 — Realtime indicator (sonar ping with blur)
+   ───────────────────────────────────────────────────────── */
+@keyframes ai-chats-realtime-indicator {
+  0%        { opacity: 0.5; transform: scale(0.5); filter: blur(0); }
+  60%       { opacity: 0;                                    }
+  75%, 100% { opacity: 0;   transform: scale(4);   filter: blur(4px); }
+}
+.realtime-ping {
+  animation: ai-chats-realtime-indicator 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* ─────────────────────────────────────────────────────────
+   Marquee, caret, fade-up, ember-run, pulse-glow,
+   accent-shift, counter-tick — kept from earlier work
+   ───────────────────────────────────────────────────────── */
+
 @keyframes marquee {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }
-.animate-marquee {
-  animation: marquee 38s linear infinite;
-}
+.animate-marquee { animation: marquee 38s linear infinite; }
 
-/* Caret blink for terminal strip */
 @keyframes caret {
   0%, 50%   { opacity: 1; }
   51%, 100% { opacity: 0; }
 }
 .caret { animation: caret 1.05s steps(1) infinite; }
 
-/* Fade-up entry */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.fade-up { animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fade-up   { animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .fade-up-1 { animation-delay: 0.05s; }
 .fade-up-2 { animation-delay: 0.18s; }
 .fade-up-3 { animation-delay: 0.32s; }
 .fade-up-4 { animation-delay: 0.46s; }
 .fade-up-5 { animation-delay: 0.6s; }
 
-/* Travelling ember dot along a dotted divider */
 @keyframes emberRun {
   0%   { left: 0%;   opacity: 0; }
   8%   { opacity: 1; }
@@ -78,7 +192,6 @@ html, body {
 }
 .ember-run { animation: emberRun 6.5s linear infinite; }
 
-/* Pulsing glow ring for status dots */
 @keyframes pulseGlow {
   0%   { box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
   70%  { box-shadow: 0 0 0 10px rgba(16,185,129,0); }
@@ -86,7 +199,6 @@ html, body {
 }
 .pulse-glow { animation: pulseGlow 1.8s ease-out infinite; }
 
-/* Soft heat-haze shimmer behind the headline highlight */
 @keyframes accentShift {
   0%, 100% { background-position: 0% 50%; }
   50%      { background-position: 100% 50%; }
@@ -100,7 +212,6 @@ html, body {
   animation: accentShift 6s ease-in-out infinite;
 }
 
-/* Bracket counter tick animation (used in [01/04] indicators) */
 @keyframes counterTick {
   0%, 100% { color: var(--muted); }
   50%      { color: var(--accent); }
