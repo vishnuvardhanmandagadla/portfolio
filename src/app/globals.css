@@ -43,6 +43,8 @@
   --color-heat-300: var(--heat-300);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+  --font-script: var(--font-script);
 }
 
 html, body {
@@ -217,3 +219,38 @@ html, body {
   50%      { color: var(--accent); }
 }
 .counter-tick { animation: counterTick 4s ease-in-out infinite; }
+
+/* ─────────────────────────────────────────────────────────
+   Typography helpers (carry v1's portfolio character into v2)
+   ───────────────────────────────────────────────────────── */
+.font-display {
+  font-family: var(--font-display), "Lilita One", "Arial Black", sans-serif;
+  letter-spacing: -0.01em;
+}
+.font-script {
+  font-family: var(--font-script), "Caveat", cursive;
+}
+
+/* The massive name slab — v1 feel. Use clamp() so it fluidly fills. */
+.hero-name {
+  font-family: var(--font-display), "Lilita One", "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: clamp(3.5rem, 12vw, 9rem);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.hero-eyebrow {
+  font-family: var(--font-geist-mono);
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.hero-rotation {
+  font-family: var(--font-display), "Lilita One", "Arial Black", sans-serif;
+  font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
