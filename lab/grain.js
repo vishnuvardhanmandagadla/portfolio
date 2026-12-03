@@ -365,12 +365,12 @@ export function createGrain(canvas, initial = {}) {
   const frame = t => {
     if (dead) return;
     if (cfg.steady) {
-      // Pre-built project-page gradient. It only draws while it sits in an open project
-      // page, and it HOLDS its last frame while that page is growing or shrinking
-      // (html[data-pjhold]) — so the transition itself is pure compositing: nothing is
-      // drawn, nothing is resized, nothing can flash.
+      // Pre-built project-page gradient. It draws on every frame while it sits in a
+      // project page — including while that page is growing or shrinking, so the smoke
+      // keeps flowing through the whole transition (the user asked for this: holding it
+      // still looked stuck). It is never resized during the motion, so it cannot flash.
       raf = requestAnimationFrame(frame);
-      if (document.documentElement.dataset.pjhold === "1" || !canvas.closest(".proj")) return;
+      if (!canvas.closest(".proj")) return;
       const r = canvas.getBoundingClientRect();
       if (r.bottom < -80 || r.top > window.innerHeight + 80) return;
       if (cfg.animate && t - last > 1000 / 24) { seed = Math.floor(Math.random() * 997); last = t; }

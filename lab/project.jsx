@@ -252,7 +252,6 @@ export function ProjectHost() {
     if (i < 0) return;
     clearTimeout(timer.current);
     window.__lenis?.stop();
-    if (from && !reduced()) document.documentElement.dataset.pjhold = "1";   // gradients hold still while the page grows
     setLayers(ls => [...ls.filter(l => !l.out), { key: ++uid, i, from, out: null }]);
     if (push) history.pushState({ pj: i }, "", `#/work/${projects[i].no}`);
   }, []);
@@ -272,14 +271,14 @@ export function ProjectHost() {
       }
       to = rectOf(row);
     }
-    document.documentElement.dataset.pjhold = "1";
+    delete document.documentElement.dataset.cover;        // the home page's gradients flow again as it comes back into view
     setLayers(ls => ls.filter(l => l.key === top.key).map(l => ({ ...l, out: to })));
     if (push) history.pushState({}, "", location.pathname + location.search);
-    timer.current = setTimeout(() => { setLayers([]); delete document.documentElement.dataset.pjhold; window.__lenis?.start(); }, reduced() ? 0 : CLOSE_MS + 60);
+    timer.current = setTimeout(() => { setLayers([]); window.__lenis?.start(); }, reduced() ? 0 : CLOSE_MS + 60);
   }, []);
 
   // a finished layer drops everything underneath it
-  const opened = useCallback(key => { delete document.documentElement.dataset.pjhold; setLayers(ls => ls.filter(l => l.key >= key)); }, []);
+  const opened = useCallback(key => { document.documentElement.dataset.cover = "1"; setLayers(ls => ls.filter(l => l.key >= key)); }, []);
 
   useEffect(() => {
     const onClick = e => {
@@ -310,8 +309,7 @@ export function ProjectHost() {
     // set straight on the element: a state change up in the page would re-render the
     // whole home page at the moment of the click and delay the opening
     document.querySelector(".site")?.classList.toggle("has-proj", any);
-    // gradients under the layer stop drawing while it covers them
-    if (any) document.documentElement.dataset.cover = "1"; else delete document.documentElement.dataset.cover;
+    if (!any) delete document.documentElement.dataset.cover;
   }, [any]);
 
   return layers.map(L => <Layer key={L.key} L={L} onOpened={opened} onBack={() => close()} onNext={(i, node) => open(i, rectOf(node))} />);
