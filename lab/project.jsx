@@ -36,7 +36,7 @@ function NextBand({ p, onNext }) {
   const m = useMarquee(1, 0.05);
   // its gradient starts a moment after the page has opened, so it never competes with the opening
   const [lit, setLit] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setLit(true), 1600); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => setLit(true), 500); return () => clearTimeout(t); }, []);
   return (
     <a className="pj-next on-dark" href={`#/work/${p.no}`} data-cursor="open" aria-label={`Next case study: ${p.title}`}
       onClick={e => { e.preventDefault(); onNext(e.currentTarget); }}>
@@ -49,7 +49,7 @@ function NextBand({ p, onNext }) {
   );
 }
 
-function ProjectPage({ p, next, onBack, onNext }) {
+function ProjectPage({ p, next, rest, onBack, onNext }) {
   const scrub = useScrub();
   let n = 0;
   return (
@@ -78,6 +78,8 @@ function ProjectPage({ p, next, onBack, onNext }) {
         </div>
       </header>
 
+      {/* everything below the first screen is built once the page has finished opening */}
+      {rest && <>
       <section className="pj-out">
         <div className="wrap">
           <div className="label mono reveal"><span className="acc">( RESULT )</span>&nbsp;&nbsp;WHAT IT CHANGED</div>
@@ -130,6 +132,7 @@ function ProjectPage({ p, next, onBack, onNext }) {
       </section>
 
       <NextBand p={next} onNext={onNext} />
+      </>}
 
       <div className="pj-end mono">
         <button className="pj-back" onClick={onBack}><i>←</i><span>BACK TO ALL WORK</span></button>
@@ -143,6 +146,7 @@ function ProjectPage({ p, next, onBack, onNext }) {
 function Layer({ L, onOpened, onBack, onNext }) {
   const el = useRef(null), bar = useRef(null);
   const [go, setGo] = useState(false);
+  const [rest, setRest] = useState(!L.from || reduced());
   const p = projects[L.i], next = projects[(L.i + 1) % projects.length];
 
   useLayoutEffect(() => {
@@ -161,7 +165,7 @@ function Layer({ L, onOpened, onBack, onNext }) {
           n.style.clipPath = inset(FULL);
         }); });
         t1 = setTimeout(() => setGo(true), OPEN_MS * 0.5);
-        t2 = setTimeout(() => { n.style.transition = ""; n.style.clipPath = ""; onOpened(L.key); }, OPEN_MS + 80);
+        t2 = setTimeout(() => { n.style.transition = ""; n.style.clipPath = ""; onOpened(L.key); setRest(true); }, OPEN_MS + 80);
       };
       // ...and until the browser has settled again (two quick frames in a row): starting a
       // gradient costs a few slow frames, which should be spent before the motion, not in it
@@ -221,13 +225,13 @@ function Layer({ L, onOpened, onBack, onNext }) {
     }, { root: n, threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
     n.querySelectorAll(".reveal, .reveal-mask").forEach(x => io.observe(x));
     return () => io.disconnect();
-  }, [go]);
+  }, [go, rest]);
 
   return (
     <div className={`proj${go ? " go" : ""}`} ref={el} data-lenis-prevent role="dialog" aria-modal="true" aria-label={`Case study: ${p.title}`}>
       <div className="proj-in">
         <i className="proj-prog" ref={bar} aria-hidden="true" />
-        <ProjectPage p={p} next={next} onBack={onBack} onNext={node => onNext((L.i + 1) % projects.length, node)} />
+        <ProjectPage p={p} next={next} rest={rest} onBack={onBack} onNext={node => onNext((L.i + 1) % projects.length, node)} />
       </div>
     </div>
   );
@@ -248,6 +252,7 @@ export function ProjectHost({ onChange }) {
     if (i < 0) return;
     clearTimeout(timer.current);
     window.__lenis?.stop();
+    if (from && !reduced()) document.documentElement.dataset.pjhold = "1";   // gradients hold still while the page grows
     setLayers(ls => [...ls.filter(l => !l.out), { key: ++uid, i, from, out: null }]);
     if (push) history.pushState({ pj: i }, "", `#/work/${projects[i].no}`);
   }, []);
@@ -267,13 +272,14 @@ export function ProjectHost({ onChange }) {
       }
       to = rectOf(row);
     }
+    document.documentElement.dataset.pjhold = "1";
     setLayers(ls => ls.filter(l => l.key === top.key).map(l => ({ ...l, out: to })));
     if (push) history.pushState({}, "", location.pathname + location.search);
-    timer.current = setTimeout(() => { setLayers([]); window.__lenis?.start(); }, reduced() ? 0 : CLOSE_MS + 60);
+    timer.current = setTimeout(() => { setLayers([]); delete document.documentElement.dataset.pjhold; window.__lenis?.start(); }, reduced() ? 0 : CLOSE_MS + 60);
   }, []);
 
   // a finished layer drops everything underneath it
-  const opened = useCallback(key => setLayers(ls => ls.filter(l => l.key >= key)), []);
+  const opened = useCallback(key => { delete document.documentElement.dataset.pjhold; setLayers(ls => ls.filter(l => l.key >= key)); }, []);
 
   useEffect(() => {
     const onClick = e => {

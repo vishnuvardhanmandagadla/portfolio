@@ -144,7 +144,7 @@ const parkEl = () => {
   return park;
 };
 export function warmGrain(key, look = "dark") {
-  if (pool.has(key) || reduced()) return pool.get(key);
+  if (pool.has(key)) return pool.get(key);
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = "";
@@ -163,7 +163,7 @@ export function PooledGrain({ look = "dark", keys }) {
   const slot = useRef(null);
   useLayoutEffect(() => {
     const el = slot.current;
-    if (!el || reduced()) return;
+    if (!el) return;
     const key = keys.find(k => !pool.get(k)?.busy) || `${keys[0]}-${Date.now()}`;
     const item = warmGrain(key, look);
     if (!item) return;
@@ -171,6 +171,7 @@ export function PooledGrain({ look = "dark", keys }) {
     item.api?.set({ ...LOOKS[look] });
     item.canvas.className = `grain-cv grain-${look}`;
     el.parentNode.insertBefore(item.canvas, el);
+    item.api?.redraw();                       // painted before the browser shows this frame
     return () => { item.wrap.appendChild(item.canvas); item.canvas.className = "grain-cv"; item.busy = false; };
   }, [look]);
   return <i ref={slot} hidden />;

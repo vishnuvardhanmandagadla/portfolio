@@ -89,5 +89,5 @@
 }
 
 /* a solid base under each gradient, so the page colour can never show through it */
-.pj-panel { background: #2A0D04; }
+.pj-panel { background: linear-gradient(118deg, #2A0D04 0%, #8E2C08 42%, #D9450B 74%, #F0884A 100%); }   /* same tones as the gradient, never plain black */
 .pj-next { background: #D9450B; }

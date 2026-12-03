@@ -363,7 +363,21 @@ export function createGrain(canvas, initial = {}) {
 
   let visible = true;
   const frame = t => {
-    if (dead || !visible) return;
+    if (dead) return;
+    if (cfg.steady) {
+      // Pre-built project-page gradient. It only draws while it sits in an open project
+      // page, and it HOLDS its last frame while that page is growing or shrinking
+      // (html[data-pjhold]) — so the transition itself is pure compositing: nothing is
+      // drawn, nothing is resized, nothing can flash.
+      raf = requestAnimationFrame(frame);
+      if (document.documentElement.dataset.pjhold === "1" || !canvas.closest(".proj")) return;
+      const r = canvas.getBoundingClientRect();
+      if (r.bottom < -80 || r.top > window.innerHeight + 80) return;
+      if (cfg.animate && t - last > 1000 / 24) { seed = Math.floor(Math.random() * 997); last = t; }
+      draw(t);
+      return;
+    }
+    if (!visible) return;
     if (cfg.animate && t - last > 1000 / 24) {
       seed = Math.floor(Math.random() * 997);
       last = t;
@@ -415,6 +429,7 @@ export function createGrain(canvas, initial = {}) {
   img.src = FIELD_WIDE;
 
   return {
+    redraw() { if (!tex) return false; resize(); draw(performance.now()); return true; },   // paint now, in this frame
     set(next) {
       Object.assign(cfg, next);
       if (reduced) { cfg.motion = 0; cfg.animate = false; }
