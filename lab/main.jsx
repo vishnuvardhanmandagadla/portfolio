@@ -8,7 +8,7 @@ import "./preview.css";
 import "./more.css";
 import { NumbersI, NumbersJ, ContactD, HeroF, AboutD, WorkE } from "./remix.jsx";
 import "./remix.css";
-import { ProjectHost } from "./project.jsx";
+import { ProjectHost, warmProjectGrains } from "./project.jsx";
 import "./project.css";
 
 /* ══════════════════════════════════════════════════════════
@@ -905,6 +905,7 @@ function Site() {
   const [ready, setReady] = useState(false);
   const [hasProj, setHasProj] = useState(false);
   useLenis();
+  useEffect(() => { warmProjectGrains(); }, []);
   useEffect(() => {
     document.documentElement.style.overflow = ready ? "" : "hidden";
     if (window.__lenis) ready ? window.__lenis.start() : window.__lenis.stop();

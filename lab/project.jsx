@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Lenis from "lenis";
-import { Grain, Chars, useMarquee, useScrub, reduced, touch } from "./shared.jsx";
+import { PooledGrain, warmGrain, Chars, useMarquee, useScrub, reduced, touch } from "./shared.jsx";
 import { projects } from "../src/data/projects.js";
 import { Odo } from "./more.jsx";
 
@@ -34,10 +34,13 @@ const indexFromHash = () => {
 /* ── the case study ───────────────────────────────────────── */
 function NextBand({ p, onNext }) {
   const m = useMarquee(1, 0.05);
+  // its gradient starts a moment after the page has opened, so it never competes with the opening
+  const [lit, setLit] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLit(true), 1600); return () => clearTimeout(t); }, []);
   return (
     <a className="pj-next on-dark" href={`#/work/${p.no}`} data-cursor="open" aria-label={`Next case study: ${p.title}`}
       onClick={e => { e.preventDefault(); onNext(e.currentTarget); }}>
-      <Grain look="bright" />
+      {lit && <PooledGrain look="bright" keys={["pj-band"]} />}
       <div className="pj-next-top mono"><span>NEXT CASE STUDY</span><span>N°{p.no} — {p.tag}</span></div>
       <div className="pj-next-track disp" ref={m} aria-hidden="true">
         {[0, 1, 2, 3].map(k => <span key={k}>{p.title} <i>↗</i>&nbsp;</span>)}
@@ -53,7 +56,7 @@ function ProjectPage({ p, next, onBack, onNext }) {
     <article className="pj">
       <header className="pj-hero">
         <div className="pj-panel on-dark">
-          <Grain look="hero" />
+          <PooledGrain look="hero" keys={["pj-a", "pj-b"]} />
           <div className="pj-bar mono">
             <button className="pj-back" onClick={onBack}><i>←</i><span>ALL WORK</span></button>
             <span className="pj-count">CASE STUDY&nbsp;&nbsp;N°{p.no} / 0{projects.length}</span>
@@ -146,13 +149,29 @@ function Layer({ L, onOpened, onBack, onNext }) {
     const n = el.current;
     let t1, t2, r1, r2;
     if (L.from && !reduced()) {
-      n.style.clipPath = inset(L.from);
-      r1 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
-        n.style.transition = `clip-path ${OPEN_MS}ms ${EASE}`;
-        n.style.clipPath = inset(FULL);
-      }); });
-      t1 = setTimeout(() => setGo(true), OPEN_MS * 0.5);
-      t2 = setTimeout(() => { n.style.transition = ""; n.style.clipPath = ""; onOpened(L.key); }, OPEN_MS + 80);
+      // Stay fully hidden until the page's gradient has painted its first frame, then
+      // grow — so the window never opens onto an empty or half-started panel.
+      n.style.opacity = 0;                       // (not clipped: a clipped gradient pauses itself)
+      const cv = n.querySelector(".pj-panel canvas"), t0 = performance.now();
+      const start = () => {
+        n.style.clipPath = inset(L.from);
+        n.style.opacity = "";
+        r2 = requestAnimationFrame(() => { r2 = requestAnimationFrame(() => {
+          n.style.transition = `clip-path ${OPEN_MS}ms ${EASE}`;
+          n.style.clipPath = inset(FULL);
+        }); });
+        t1 = setTimeout(() => setGo(true), OPEN_MS * 0.5);
+        t2 = setTimeout(() => { n.style.transition = ""; n.style.clipPath = ""; onOpened(L.key); }, OPEN_MS + 80);
+      };
+      // ...and until the browser has settled again (two quick frames in a row): starting a
+      // gradient costs a few slow frames, which should be spent before the motion, not in it
+      let prev = t0, calm = 0;
+      const wait = now => {
+        calm = cv?.dataset.ready === "1" && now - prev < 34 ? calm + 1 : 0;
+        prev = now;
+        (calm >= 2 || now - t0 > 900) ? start() : (r1 = requestAnimationFrame(wait));
+      };
+      r1 = requestAnimationFrame(wait);
     } else { setGo(true); onOpened(L.key); }
     return () => { clearTimeout(t1); clearTimeout(t2); cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
   }, []);
@@ -213,6 +232,9 @@ function Layer({ L, onOpened, onBack, onNext }) {
     </div>
   );
 }
+
+/* build the project pages' gradients ahead of time (called once, while the intro plays) */
+export function warmProjectGrains() { warmGrain("pj-a", "hero"); warmGrain("pj-b", "hero"); warmGrain("pj-band", "bright"); }
 
 /* ── host: listens for clicks, owns the URL and the layers ─── */
 let uid = 0;

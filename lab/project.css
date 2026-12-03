@@ -87,3 +87,7 @@
   .pj-step { grid-template-columns: 56px minmax(0, 1fr); }
   .pj-step-mark { display: none; }
 }
+
+/* a solid base under each gradient, so the page colour can never show through it */
+.pj-panel { background: #2A0D04; }
+.pj-next { background: #D9450B; }

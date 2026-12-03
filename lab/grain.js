@@ -27,6 +27,7 @@ uniform float uColorMix;
 uniform vec2  uLumaRange;
 uniform vec2  uWind;          // drift of the smoke, in field units per second
 uniform float uGust;          // 0..1 extra turbulence while air is blown through
+uniform float uSilk;          // 0 = plain smoke; ~0.5 = a little silk: long soft folds that flow, with a faint sheen
 uniform vec2  uOffset;        // extra drift already travelled (integrated in JS)
 uniform float uSpread;        // < 0 off; 0..1 = the C palette spreads over the A palette
 uniform vec3  uA1, uA2, uA3;  // palette the smoke spreads over
@@ -68,6 +69,7 @@ float fbm(vec3 p) {
   }
   return v / 0.875;
 }
+float gSheen = 0.0;
 vec2 smokeWarp(vec2 uv, float t) {
   float sp = uSpeed;
   vec2 adv = uWind * t * sp + uOffset;
@@ -75,7 +77,18 @@ vec2 smokeWarp(vec2 uv, float t) {
   vec2 q = vec2(fbm(p), fbm(p + vec3(4.7, 2.3, 1.9))) - 0.5;
   vec3 p2 = vec3(uv * uFlow + adv + 2.1 * q, t * 0.13 * sp + 7.0);
   vec2 r = vec2(fbm(p2 + vec3(1.7, 9.2, 0.6)), fbm(p2 + vec3(8.3, 2.8, 4.1))) - 0.5;
-  return clamp((q * 0.7 + r) * 2.8, vec2(-0.6), vec2(0.6));
+  vec2 wv = (q * 0.7 + r) * 2.8;
+  if (uSilk > 0.0) {
+    // silk: broad parallel folds running across the drift, bent by the same noise
+    // that moves the smoke, so they ripple like hanging cloth instead of billowing
+    vec2 d = vec2(0.80, -0.60);
+    float ph  = dot(uv * uFlow + adv, d) * 3.4 + (q.x + r.y) * 5.0 + t * 0.22 * sp;
+    float ph2 = ph * 0.47 + 1.9 + q.y * 3.0;
+    vec2 fold = vec2(-d.y, d.x) * (sin(ph) * 0.16 + sin(ph2) * 0.12);
+    wv = mix(wv, wv * 0.72 + fold, uSilk);
+    gSheen = cos(ph) * 0.6 + cos(ph2) * 0.4;      // light catching the crest of each fold
+  }
+  return clamp(wv, vec2(-0.6), vec2(0.6));
 }
 vec3 ramp3(float t, vec3 a, vec3 b, vec3 c) {
   t = clamp(t, 0.0, 1.0);
@@ -125,7 +138,7 @@ void main() {
   }
 
   vec3 lin = sampleField(uv);
-  if (uMotion > 0.0) lin *= 1.0 + density * 0.55 * uMotion;
+  if (uMotion > 0.0) lin *= 1.0 + density * 0.55 * uMotion + gSheen * 0.16 * uSilk * uMotion;
 
   vec3 s = toSrgb(lin);
   float t = (dot(s, vec3(0.2126, 0.7152, 0.0722)) - uLumaRange.x)
@@ -205,6 +218,7 @@ const BASE = {
   colorMix: 0, c1: "#150802", c2: "#c2410c", c3: "#ffd9a8",
   wind: [0.020, -0.012],                             // the original slow drift — do not change (user prefers it)
   gust: 0, offset: [0, 0],
+  silk: 0,                                           // trial (2026-12-03): 0 turns the silk off again
   spread: -1, a1: "#FFFDFA", a2: "#FFDCC2", a3: "#FF5A14",
 };
 
@@ -267,7 +281,7 @@ export function createGrain(canvas, initial = {}) {
 
   const U = {}, P = {};
   ["uField", "uRes", "uTime", "uMotion", "uSpeed", "uFlow",
-   "uC1", "uC2", "uC3", "uColorMix", "uLumaRange", "uWind", "uGust", "uOffset", "uSpread", "uA1", "uA2", "uA3"]
+   "uC1", "uC2", "uC3", "uColorMix", "uLumaRange", "uWind", "uGust", "uSilk", "uOffset", "uSpread", "uA1", "uA2", "uA3"]
     .forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
   ["uTex", "uRes", "uAmount", "uSize", "uChroma", "uSeed"]
     .forEach(n => { P[n] = gl.getUniformLocation(post, n); });
@@ -325,6 +339,7 @@ export function createGrain(canvas, initial = {}) {
     gl.uniform2f(U.uWind, cfg.wind[0], cfg.wind[1]);
     gl.uniform1f(U.uSpread, cfg.spread);
     gl.uniform1f(U.uGust, cfg.gust);
+    gl.uniform1f(U.uSilk, cfg.silk);
     gl.uniform2f(U.uOffset, cfg.offset[0], cfg.offset[1]);
     gl.uniform3fv(U.uA1, hexToLinear(cfg.a1));
     gl.uniform3fv(U.uA2, hexToLinear(cfg.a2));
@@ -366,7 +381,10 @@ export function createGrain(canvas, initial = {}) {
   // Also tried and removed (2026-12-03): skipping the draw that a resize is about to
   // wipe, and scissoring to the on-screen rows. Both made the expansion smoother and
   // both weakened the blink — the brief stall on each resize is part of how it looks.
-  const onResize = () => { resize(); kick(); };
+  // cfg.steady (project pages only): repaint in the same frame, so a gradient that has
+  // just been created or resized never shows a black frame. The home page does NOT use
+  // this — its black-while-resizing blink is wanted.
+  const onResize = () => { resize(); if (cfg.steady) draw(performance.now()); kick(); };
 
   // only spend GPU time on gradients that are actually on screen
   const io = new IntersectionObserver(([e]) => {

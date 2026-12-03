@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createGrain } from "./grain.js";
 
 /* shared lab pieces: the gradient canvas, text + motion helpers */
 
 /* grain looks — all repaint the same extracted light field */
+// grain amounts raised a little on 2026-12-03 (trial). To revert: dark 13, hero 13, bright 12, light 6, mist 12
 export const LOOKS = {
   dark:   { colorMix: 1, c1: "#140703", c2: "#D9450B", c3: "#FFD9A8", amount: 13 }, // char → ember → peach
   hero:   { colorMix: 1, c1: "#140703", c2: "#D9450B", c3: "#FFD9A8", amount: 13, wind: [0.017, 0.016] }, // dark; drifts towards the top-left at the original speed
@@ -19,13 +20,13 @@ export const touch = () => window.matchMedia("(hover: none), (pointer: coarse)")
 /* the full page's intro drives the hero's own canvas through this */
 export const introBus = { active: false, apis: new Set() };
 
-export function Grain({ look = "dark", className = "", intro = false }) {
+export function Grain({ look = "dark", className = "", intro = false, steady = false }) {
   const ref = useRef(null);
   useEffect(() => {
     let api;
     const led = intro && introBus.active;
     const cfg = led ? { ...LOOKS[look], spread: 0, a1: LOOKS.light.c1, a2: LOOKS.light.c2, a3: LOOKS.light.c3 } : LOOKS[look];
-    try { api = createGrain(ref.current, cfg); } catch (err) { console.error(err); }
+    try { api = createGrain(ref.current, steady ? { ...cfg, steady: true } : cfg); } catch (err) { console.error(err); }
     if (led && api) introBus.apis.add(api);
     return () => { introBus.apis.delete(api); api?.destroy(); };
   }, [look]);
@@ -124,4 +125,53 @@ export function useISTClock() {
     return () => clearInterval(id);
   }, []);
   return time;
+}
+
+/* ── pre-warmed gradients (project pages) ─────────────────────
+   Starting a WebGL gradient costs a few slow frames (context + shader start-up). The
+   project pages would pay that at the moment you click, right when the page should be
+   growing smoothly — so their gradients are created once, early, kept parked off-screen
+   (paused), and simply moved into the page when it opens and back out when it closes. */
+const pool = new Map();
+let park = null;
+const parkEl = () => {
+  if (!park) {
+    park = document.createElement("div");
+    park.setAttribute("aria-hidden", "true");
+    park.style.cssText = "position:fixed;left:-600px;top:0;width:64px;height:64px;overflow:hidden;visibility:hidden;pointer-events:none";
+    document.body.appendChild(park);
+  }
+  return park;
+};
+export function warmGrain(key, look = "dark") {
+  if (pool.has(key) || reduced()) return pool.get(key);
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.style.cssText = "";
+  canvas.className = "grain-cv";
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "position:relative;width:100vw;height:100svh";   // parked at the size it will be used at
+  wrap.appendChild(canvas);
+  parkEl().appendChild(wrap);
+  let api = null;
+  try { api = createGrain(canvas, { ...LOOKS[look], steady: true }); } catch (err) { console.error(err); }
+  const item = { canvas, api, wrap, busy: false };
+  pool.set(key, item);
+  return item;
+}
+export function PooledGrain({ look = "dark", keys }) {
+  const slot = useRef(null);
+  useLayoutEffect(() => {
+    const el = slot.current;
+    if (!el || reduced()) return;
+    const key = keys.find(k => !pool.get(k)?.busy) || `${keys[0]}-${Date.now()}`;
+    const item = warmGrain(key, look);
+    if (!item) return;
+    item.busy = true;
+    item.api?.set({ ...LOOKS[look] });
+    item.canvas.className = `grain-cv grain-${look}`;
+    el.parentNode.insertBefore(item.canvas, el);
+    return () => { item.wrap.appendChild(item.canvas); item.canvas.className = "grain-cv"; item.busy = false; };
+  }, [look]);
+  return <i ref={slot} hidden />;
 }
