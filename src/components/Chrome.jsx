@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { prefersReducedMotion, isTouchDevice, useISTClock, EMAIL } from "../hooks.js";
 
 /* ── Boot preloader: 00 → 100 counter, curtain lift ─────── */
@@ -12,7 +12,15 @@ export function Boot({ onDone }) {
   onDoneRef.current = onDone;
 
   useEffect(() => {
-    if (skipped) { onDoneRef.current(); return; }
+    if (skipped) {
+      // let one frame paint with the reveals still hidden — reporting
+      // done synchronously made every entrance snap in with no motion
+      let r2;
+      const r1 = requestAnimationFrame(() => {
+        r2 = requestAnimationFrame(() => onDoneRef.current());
+      });
+      return () => { cancelAnimationFrame(r1); if (r2) cancelAnimationFrame(r2); };
+    }
 
     let p = 0;
     let timer;
@@ -101,9 +109,14 @@ export function Cursor() {
       if (e.target.closest("a, button")) document.body.classList.remove("cursor-hover");
     };
     const loop = () => {
-      x += (mx - x) * 0.22;
-      y += (my - y) * 0.22;
-      cur.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+      const dx = mx - x, dy = my - y;
+      // skip the style write once converged (sub-pixel) — no point
+      // invalidating style every frame while the mouse is still
+      if (Math.abs(dx) > 0.08 || Math.abs(dy) > 0.08) {
+        x += dx * 0.22;
+        y += dy * 0.22;
+        cur.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%)`;
+      }
       raf = requestAnimationFrame(loop);
     };
     window.addEventListener("mousemove", move);
@@ -138,8 +151,15 @@ export function TopBar({ onNav }) {
   const barRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // when the page opens already scrolled (restored reload), the bar
+  // must START hidden — deciding on the first scroll event painted a
+  // one-frame flash of it before it disappeared
+  useLayoutEffect(() => {
+    if (window.scrollY > 300) barRef.current?.classList.add("hidden");
+  }, []);
+
   useEffect(() => {
-    let lastY = 0;
+    let lastY = window.scrollY;
     const onScroll = () => {
       const bar = barRef.current;
       if (!bar) return;
@@ -176,7 +196,7 @@ export function TopBar({ onNav }) {
           <a href="#method" onClick={go("method")}>METHOD</a>
           <a href="#about" onClick={go("about")}>ABOUT</a>
         </nav>
-        <a className="tb-talk mono" href="#contact" onClick={go("contact")}>LET'S&nbsp;TALK!</a>
+        <a className="tb-talk mono" href="#contact" onClick={go("contact")}><span>LET'S&nbsp;TALK!</span></a>
         <button
           id="menuBtn"
           aria-label="Menu"
@@ -192,7 +212,7 @@ export function TopBar({ onNav }) {
         <div className="mm-mask"><a className="disp" href="#method" onClick={onNav ? go("method") : close}>Method</a></div>
         <div className="mm-mask"><a className="disp" href="#about" onClick={onNav ? go("about") : close}>About</a></div>
         <div className="mm-mask"><a className="disp" href="#contact" onClick={onNav ? go("contact") : close}>Contact</a></div>
-        <div className="mm-mask mm-mask-talk"><a className="mm-talk" href="#contact" onClick={onNav ? go("contact") : close}>LET'S&nbsp;TALK!</a></div>
+        <div className="mm-mask mm-mask-talk"><a className="mm-talk" href="#contact" onClick={onNav ? go("contact") : close}><span>LET'S&nbsp;TALK!</span></a></div>
         <div className="mm-foot mono">{EMAIL}</div>
       </div>
     </>

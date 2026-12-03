@@ -197,7 +197,7 @@ void main() {
 }`;
 
 // the smooth gradient is drawn at this fraction of the canvas, then stretched
-const FIELD_SCALE = 0.5;
+const FIELD_SCALE = 1; // full resolution — the user wants the original quality; do not lower it
 
 const BASE = {
   amount: 13, size: 1, chroma: 0.3, animate: true,   // the saved "film" look
@@ -349,15 +349,21 @@ export function createGrain(canvas, initial = {}) {
   let visible = true;
   const frame = t => {
     if (dead || !visible) return;
-    if (cfg.animate && t - last > 1000 / 30) {
+    if (cfg.animate && t - last > 1000 / 24) {
       seed = Math.floor(Math.random() * 997);
       last = t;
     }
-    draw(t);
+    // a case-study layer covering the page: gradients underneath stop drawing
+    if (!(document.documentElement.dataset.cover === "1" && !canvas.closest(".proj"))) draw(t);
     if (cfg.animate || cfg.motion > 0) raf = requestAnimationFrame(frame);
   };
   const kick = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
-  const onResize = () => { resize(); draw(performance.now()); kick(); };
+  // Deliberately NOT repainted in the same frame as a resize (this is how the first
+  // build behaved, and the user wants it kept): a canvas is cleared to black when
+  // its size changes, so a gradient that is being resized — the Contact D frame while
+  // it grows, a skills pill while it widens — goes black while it moves and blinks
+  // back as the motion eases out. Do not add a synchronous draw() here.
+  const onResize = () => { resize(); kick(); };
 
   // only spend GPU time on gradients that are actually on screen
   const io = new IntersectionObserver(([e]) => {

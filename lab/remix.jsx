@@ -25,7 +25,7 @@ function useExpand(start = 0.92, span = 0.8) {
     const loop = () => {
       const r = el.getBoundingClientRect(), vh = window.innerHeight;
       const p = clamp01((vh * start - r.top) / (vh * span));
-      if (Math.abs(p - last) > 0.0004) { last = p; el.style.setProperty("--p", p.toFixed(4)); }
+      if (Math.abs(p - last) > 0.002) { last = p; el.style.setProperty("--p", p.toFixed(3)); }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -196,7 +196,7 @@ export function AboutD() {
 function RunRow({ p, i }) {
   const m = useMarquee(i % 2 ? -1 : 1, 0.04);
   return (
-    <a className="rW-row" href="#work" data-cursor="open" aria-label={p.title} onClick={e => e.preventDefault()}>
+    <a className="rW-row" href={`#/work/${p.no}`} data-project={p.no} data-cursor="open" aria-label={p.title} onClick={e => e.preventDefault()}>
       <div className="rW-meta mono">
         <span className="rW-no">N°{p.no}</span>
         <span className="rW-tag">{p.tag}</span>

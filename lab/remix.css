@@ -216,15 +216,8 @@
 .site.pre .hero .grain-cv { background: #FFFDFA; }
 .grain-hero { background: radial-gradient(120% 120% at 90% 100%, #FFD9A8 0%, #D9450B 38%, #140703 80%); }
 
-/* ═══════ expanding frames — same growth as before, without the catch ═══════
-   The panel still grows for real (padding, height, corners), so the gradient
-   re-flows as it opens. What made it catch was the page getting taller while it
-   was being scrolled; the frame now reserves the panel's final height up front,
-   so the page's length never changes. The reserved space is below the fold the
-   whole time, so nothing looks different. */
-.xC-frame { min-height: max(100vh, 480px); }
-.xN-frame { min-height: max(78vh, 340px); }
-@media (max-width: 760px) {
-  .xC-frame { min-height: 90vh; }
-  .xN-frame { min-height: 0; }
-}
+/* hero A in the full page: the gradient canvas keeps one fixed size (the full
+   screen) and the panel simply crops it, so the canvas is not re-allocated on
+   every frame while the panel eases into its rounded frame after the intro.
+   Same pixels, same resolution — only the per-frame resize is gone. */
+.site .heroA-panel > .grain-cv { inset: auto; left: 50%; top: 50%; width: 100vw; height: 100svh; min-height: 100%; transform: translate(-50%, -50%); }

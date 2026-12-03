@@ -4,6 +4,31 @@
    type: Clash Display / Satoshi / JetBrains Mono
    ═══════════════════════════════════════════════════════════ */
 
+/* ── self-hosted fonts — the exact files the CDNs served, so the
+     look is identical; kills two render-blocking third-party CSS
+     requests on first load (biggest win on slow mobile networks) */
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/GeneralSans-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/GeneralSans-500.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "General Sans";
+  src: url("/fonts/GeneralSans-600.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/JetBrainsMono-var.woff2") format("woff2");
+  font-weight: 400 700; font-style: normal; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --bg: #F2F1ED;             /* warm bone */
   --bg-alt: #EAE9E4;
@@ -167,14 +192,25 @@ body.cursor-hover #cursor { width: 44px; height: 44px; opacity: 0.22; }
 }
 
 .tb-talk {
+  position: relative;
+  overflow: hidden;
   color: var(--accent-ink);
   background: var(--accent);
   font-weight: 700; white-space: nowrap;
   padding: 9px 18px;
   border-radius: 100px;
-  transition: transform 0.3s var(--ease), box-shadow 0.3s;
 }
-.tb-talk:hover { transform: translateY(-1px); box-shadow: 0 8px 28px -8px var(--accent); }
+/* ink wipe rises from the bottom — same language as the work rows */
+.tb-talk::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.45s var(--ease-exp);
+}
+.tb-talk:hover::before { transform: scaleY(1); }
+.tb-talk > span { position: relative; z-index: 1; }
 
 #menuBtn {
   display: none;
@@ -227,6 +263,8 @@ body.cursor-hover #cursor { width: 44px; height: 44px; opacity: 0.22; }
 #mobileMenu.open a { transform: none; }
 #mobileMenu a:hover { color: var(--accent); padding-left: 14px; }
 #mobileMenu a.mm-talk {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   background: var(--accent); color: var(--accent-ink);
   font-family: var(--mono);
@@ -234,7 +272,16 @@ body.cursor-hover #cursor { width: 44px; height: 44px; opacity: 0.22; }
   padding: 15px 28px;
   border-radius: 100px;
 }
-#mobileMenu a.mm-talk:hover { padding-left: 28px; }
+#mobileMenu a.mm-talk::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--ink);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.45s var(--ease-exp);
+}
+#mobileMenu a.mm-talk:hover::before { transform: scaleY(1); }
+#mobileMenu a.mm-talk > span { position: relative; z-index: 1; }
 .mm-foot {
   margin-top: 40px; color: var(--ink-dim); font-size: 11px;
   opacity: 0; transition: opacity 0.5s 0.4s;
@@ -266,7 +313,9 @@ section {
   font-weight: 500;
   line-height: 1.06;
   letter-spacing: -0.005em;
+  text-transform: uppercase;
 }
+
 
 /* reveals */
 .reveal {
@@ -478,7 +527,8 @@ section {
 }
 
 /* phones — complete first screen: same big-title energy, list
-   trimmed to four rows, rhythm tightened */
+   trimmed to four rows, rhythm tightened; CTAs slimmed just enough
+   to share one row so neither sits half-cut on the fold */
 @media (max-width: 860px) {
   .hero-inner { padding-top: clamp(96px, 13vh, 120px); }
   .hero-eyebrow { margin-bottom: 16px; font-size: 9px; }
@@ -487,7 +537,8 @@ section {
   .h-list li:nth-child(4) { border-bottom: 1px solid var(--line-soft); }
   .hero-lede { font-size: 17.5px; max-width: none; }
   .hero-body { font-size: 14px; }
-  .hero-cta { margin-top: 16px; }
+  .hero-cta { margin-top: 16px; gap: 10px; }
+  .hero-cta .btn-line { padding: 12px 18px; font-size: 10.5px; }
   .hero-base { margin-top: 18px; padding-top: 12px; }
 }
 
@@ -559,7 +610,7 @@ section {
 .wrow-main { min-width: 0; }
 .wrow-title {
   font-size: clamp(24px, 3.2vw, 50px);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.04;
   letter-spacing: -0.005em;
   transition: color 0.35s, transform 0.55s var(--ease-exp);
@@ -607,6 +658,7 @@ section {
 
 @media (max-width: 860px) {
   .wrow { grid-template-columns: minmax(0, 1fr) 34px; row-gap: 14px; padding: 26px 4px; }
+  .wrow-title { font-size: clamp(27px, 7.4vw, 36px); }
   .wrow-no { grid-column: 1; grid-row: 1; }
   .wrow-arr { grid-column: 2; grid-row: 1; opacity: 0.4; transform: none; color: var(--accent); }
   .wrow-main { grid-column: 1 / -1; grid-row: 2; }
@@ -883,34 +935,38 @@ section {
 .q-by { margin-top: 36px; opacity: 0.6; letter-spacing: 0.22em; }
 
 /* ═══════ NUMBERS ═══════ */
+/* — numbers: stat strip — one row, four cells split by thin
+     vertical hairlines; compact, no boxes — */
 #numbers { padding-bottom: clamp(60px, 8vh, 110px); }
 .num-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: clamp(12px, 1.5vw, 20px);
   margin-top: 34px;
 }
 .num {
-  padding: clamp(24px, 3vw, 40px) clamp(20px, 2vw, 32px);
-  background: var(--card);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r);
-  display: flex; flex-direction: column; gap: 12px;
-  transition: border-color 0.4s, background 0.6s, transform 0.4s var(--ease), box-shadow 0.4s;
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 4px clamp(20px, 2.2vw, 36px);
 }
-.num:hover {
-  border-color: var(--line);
-  transform: translateY(-5px);
-  box-shadow: 0 18px 36px -24px rgba(19, 19, 18, 0.28);
+.num + .num { border-left: 1px solid var(--line); }
+.num:first-child { padding-left: 0; }
+.num:last-child { padding-right: 0; }
+.num-idx {
+  color: var(--ink-mist);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  transition: color 0.35s;
 }
 .num-val {
-  font-size: clamp(40px, 4.8vw, 72px);
+  font-size: clamp(30px, 3vw, 50px);
   font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
+  line-height: 0.95;
+  letter-spacing: -0.015em;
   font-variant-numeric: tabular-nums;
+  transition: color 0.35s;
 }
-.num .mono { color: var(--ink-dim); font-size: 10px; }
+.num:hover .num-val { color: var(--accent); }
+.num:hover .num-idx { color: var(--accent); }
+.num-label { color: var(--ink-dim); font-size: 10px; letter-spacing: 0.14em; }
 
 /* ═══════ METHOD — light band, scroll-drawn ember rail ═══════
    Steps stay hidden until the rail fill reaches their node,
@@ -1024,40 +1080,101 @@ section {
   transition: opacity 0.7s var(--ease) 0.22s, transform 0.8s var(--ease-exp) 0.22s;
 }
 
-/* — operating principles: editorial columns, ember line-draw — */
+/* — operating principles: manifesto ledger — sticky label rail
+     left, stacked entries with hanging ember indices right — */
 .m-principles {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(30px, 4.5vw, 54px);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(24px, 3.4vw, 52px);
+  grid-template-columns: minmax(170px, 1fr) minmax(0, 2.3fr);
+  gap: clamp(30px, 5vw, 90px);
+  align-items: start;
 }
+.m-pr-side { position: sticky; top: 110px; }
 .m-pr-head {
-  grid-column: 1 / -1;
   color: var(--ink-mist);
   font-size: 10px;
   letter-spacing: 0.18em;
-  margin-bottom: -4px;
 }
-.m-pr {
-  position: relative;
-  border-top: 1px solid var(--line);
-  padding-top: 24px;
+.m-pr-note {
+  margin-top: 16px;
+  color: var(--ink-dim);
+  font-size: 13.5px;
+  line-height: 1.7;
+  max-width: 24ch;
 }
-.m-pr::before {
-  content: "";
-  position: absolute; top: -1px; left: 0;
-  height: 1px; width: 0;
-  background: var(--accent);
-  transition: width 0.7s var(--ease-exp);
+/* ghost accordion: titles as outline type; the active heading fills
+   with ink and expands, its matter unfolding right beneath it */
+.m-pr-index { min-width: 0; display: flex; flex-direction: column; }
+.m-pr-row { border-bottom: 1px solid var(--line); }
+.m-pr-bar {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: clamp(18px, 2.4vw, 34px);
+  padding: clamp(14px, 1.8vw, 22px) 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
-.m-pr:hover::before { width: 100%; }
-.m-pr-idx { color: var(--accent); font-size: 10.5px; letter-spacing: 0.14em; }
-.m-pr h3 {
-  font-size: clamp(21px, 2.2vw, 28px);
+.m-pr-mask:first-child .m-pr-bar { padding-top: 0; }
+.m-pr-no {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--ink-mist);
+  transition: color 0.35s;
+}
+.m-pr-title {
+  font-size: clamp(24px, 3.1vw, 50px);
   font-weight: 500;
-  margin: 14px 0 10px;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(19, 19, 18, 0.32);
+  transition: color 0.4s var(--ease), -webkit-text-stroke-color 0.4s var(--ease),
+              transform 0.55s var(--ease-exp);
 }
-.m-pr p { color: var(--ink-dim); font-size: 14.5px; line-height: 1.7; }
+.m-pr-row.on .m-pr-title {
+  color: var(--ink);
+  -webkit-text-stroke-color: transparent;
+  transform: translateX(10px);
+}
+.m-pr-row.on .m-pr-no { color: var(--accent); }
+.m-pr-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.85s var(--ease-exp);
+}
+.m-pr-row.on .m-pr-fold { grid-template-rows: 1fr; }
+.m-pr-foldin { overflow: hidden; min-height: 0; }
+.m-pr-body {
+  /* indent aligns the matter with the title, past the numeral column */
+  padding: 4px 0 clamp(20px, 2.4vw, 30px) calc(clamp(18px, 2.4vw, 34px) + 14px);
+  color: var(--ink-dim);
+  font-size: 14.5px;
+  line-height: 1.7;
+  max-width: 62ch;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.4s var(--ease), transform 0.55s var(--ease-exp);
+}
+.m-pr-row.on .m-pr-body {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.15s;
+}
+/* P.0X reference rides the heading row, right-aligned */
+.m-pr-idx {
+  margin-left: auto;
+  color: var(--ink-mist);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  transition: color 0.35s;
+}
+.m-pr-row.on .m-pr-idx { color: var(--accent); }
 
 /* ═══════ ABOUT — editorial statement, not a bio ═══════ */
 .about-lede {
@@ -1297,14 +1414,15 @@ a.f-li:hover { color: var(--accent); padding-left: 10px; }
 @media (max-width: 1080px) {
   .case-grid { grid-template-columns: 1fr; }
   .about-cols { grid-template-columns: 1fr; gap: 30px; }
-  .num-grid { grid-template-columns: repeat(2, 1fr); }
   .mstep {
     grid-template-columns: clamp(56px, 10vw, 84px) minmax(0, 1fr);
     row-gap: 14px;
     align-items: start;
   }
   .mstep-body { grid-column: 2; max-width: none; }
-  .m-principles { grid-template-columns: 1fr; gap: 32px; }
+  .m-principles { grid-template-columns: 1fr; gap: 36px; }
+  .m-pr-side { position: static; }
+  .m-pr-note { max-width: 44ch; }
 }
 @media (max-width: 860px) {
   /* mobile bar: just the name + a clear hamburger; the CTA lives
@@ -1316,11 +1434,41 @@ a.f-li:hover { color: var(--accent); padding-left: 10px; }
   #menuBtn { display: flex; }
   #menuBtn span { width: 24px; height: 2px; }
 
+  /* sections: kill the desktop-scale vertical air between blocks */
+  section { padding-top: 64px; padding-bottom: 64px; }
+  #contact { padding-top: 84px; padding-bottom: 90px; }
+  .sec-head { margin-bottom: 38px; }
+  .sec-title { font-size: clamp(24px, 7.2vw, 36px); line-height: 1.1; }
+  .about-stack { margin-top: 40px; }
+
   .hero-cols { grid-template-columns: 1fr; }
   .hero-title { font-size: clamp(30px, 10.5vw, 48px); }
-  .hero-title .line-indent { margin-left: 8vw; }
-  .num-grid { grid-template-columns: 1fr; }
+  /* no indent on phones — INTELLIGENCE must fit at full size */
+  .hero-title .line-indent { margin-left: 0; }
+  /* numbers: compact 2×2 mini-quadrant */
+  .num-grid { grid-template-columns: 1fr 1fr; }
+  .num,
+  .num + .num,
+  .num:first-child,
+  .num:last-child { border: 0; padding: 16px 14px; }
+  .num:nth-child(odd)  { border-right: 1px solid var(--line); padding-left: 0; }
+  .num:nth-child(even) { padding-right: 0; }
+  .num:nth-child(-n+2) { border-bottom: 1px solid var(--line); padding-top: 0; }
+  .num:nth-child(n+3)  { padding-bottom: 0; }
+  .num-val { font-size: clamp(26px, 7.4vw, 36px); }
   .f-mark { font-size: 9.6vw; }
+
+  /* principles: smaller ghost titles, matter hugs the left edge;
+     lighter fold so height animation stays smooth on phone CPUs */
+  .m-pr-title { font-size: clamp(21px, 6.2vw, 28px); }
+  .m-pr-row.on .m-pr-title { transform: translateX(6px); }
+  .m-pr-body {
+    padding-left: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s var(--ease), transform 0.35s var(--ease);
+  }
+  .m-pr-row.on .m-pr-body { transition-delay: 0.05s; }
+  .m-pr-fold { transition-duration: 0.5s; }
 }
 
 /* ═══════ REDUCED MOTION ═══════ */

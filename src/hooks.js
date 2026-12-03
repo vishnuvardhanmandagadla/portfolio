@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 
 export const EMAIL = "vishnuvardhanmandagadla@gmail.com";
@@ -29,6 +29,26 @@ export const scrollNow = top => {
   else window.scrollTo({ top, behavior: "instant" });
 };
 
+/* ── scroll memory ────────────────────────────────────────
+   scrollRestoration is manual (the browser's own restore fires
+   AFTER first paint — nav bar flashed, reveals snapped in). We
+   save the position on pagehide and put it back in a layout
+   effect, so the very first painted frame is already at the
+   spot the visitor left — no jump, no flash, and the section
+   in view still reveals in smoothly. */
+export function useScrollMemory() {
+  useLayoutEffect(() => {
+    let y = 0;
+    try { y = Number(sessionStorage.getItem("vm-scroll")) || 0; } catch {}
+    if (y > 0) scrollNow(y);
+    const save = () => {
+      try { sessionStorage.setItem("vm-scroll", String(Math.round(window.scrollY))); } catch {}
+    };
+    window.addEventListener("pagehide", save);
+    return () => window.removeEventListener("pagehide", save);
+  }, []);
+}
+
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,9 +72,17 @@ export function usePageTransition() {
   const [target, setTarget] = useState(null); // pending destination, for curtain labels
   const pending = useRef(null);
   const afterRef = useRef(null);
+  const routeRef = useRef(route);
+  useEffect(() => { routeRef.current = route; }, [route]);
 
   useEffect(() => {
-    const onHash = () => setRoute(readRoute()); // back/forward — instant swap
+    // back/forward — instant swap; land page changes at the top
+    // (scrollRestoration is manual, the browser won't do it for us)
+    const onHash = () => {
+      const r = readRoute();
+      if (r !== routeRef.current) scrollNow(0);
+      setRoute(r);
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);

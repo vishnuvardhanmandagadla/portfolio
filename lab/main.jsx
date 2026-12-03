@@ -8,6 +8,8 @@ import "./preview.css";
 import "./more.css";
 import { NumbersI, NumbersJ, ContactD, HeroF, AboutD, WorkE } from "./remix.jsx";
 import "./remix.css";
+import { ProjectHost } from "./project.jsx";
+import "./project.css";
 
 /* ══════════════════════════════════════════════════════════
    DESIGN LAB — component-by-component redesign previews.
@@ -223,7 +225,7 @@ function WorkA() {
       <div className="win-index">
         <Grain look="dark" />
         {projects.map(p => (
-          <a key={p.no} className="wrow" href="#work" data-cursor="open" onClick={e => e.preventDefault()}>
+          <a key={p.no} className="wrow" href={`#/work/${p.no}`} data-project={p.no} data-cursor="open" onClick={e => e.preventDefault()}>
             <div className="wrow-in wrap reveal">
               <span className="wrow-no mono">N°{p.no}</span>
               <div className="wrow-main">
@@ -271,7 +273,7 @@ function WorkB() {
                 </div>
               ))}
             </div>
-            <span className="btn btn-white mono split-open"><span>READ CASE STUDY</span><span className="arr">→</span></span>
+            <span className="btn btn-white mono split-open" data-project={p.no}><span>READ CASE STUDY</span><span className="arr">→</span></span>
           </div>
         </div>
       </div>
@@ -314,7 +316,7 @@ function WorkC() {
               <h2 className="h2 disp">FOUR AI<br />SYSTEMS,<br /><em>ALL LIVE.</em></h2>
             </div>
             {projects.map((p, i) => (
-              <article className={`gal-card${i % 2 ? " gal-light" : " on-dark"}`} key={p.no} data-cursor="open">
+              <article className={`gal-card${i % 2 ? " gal-light" : " on-dark"}`} key={p.no} data-project={p.no} data-cursor="open">
                 {i % 2 === 0 && <Grain look={i === 0 ? "dark" : "bright"} />}
                 <div className="gal-card-in">
                   <div className="gal-row mono"><span>N°{p.no} / 04</span><span>{p.tag}</span></div>
@@ -896,13 +898,14 @@ const SiteEnd = () => (
 
 function Site() {
   const [ready, setReady] = useState(false);
+  const [hasProj, setHasProj] = useState(false);
   useLenis();
   useEffect(() => {
     document.documentElement.style.overflow = ready ? "" : "hidden";
     if (window.__lenis) ready ? window.__lenis.start() : window.__lenis.stop();
   }, [ready]);
   return (
-    <div className={`site${ready ? "" : " pre"}`}>
+    <div className={`site${ready ? "" : " pre"}${hasProj ? " has-proj" : ""}`}>
       <Cursor />
       <SiteLoader onDone={() => setReady(true)} />
       <SiteNav ready={ready} />
@@ -915,6 +918,7 @@ function Site() {
         ))}
       </main>
       <SiteEnd />
+      {ready && <ProjectHost onChange={setHasProj} />}
       <nav className="site-chip mono" aria-label="Preview switcher">
         <span>{SITE_V ? `PREVIEW ${SITE_V} — ${SITE_PRESETS[SITE_V].name}` : SITE_MINE ? "YOUR PICKS" : "FIRST PREVIEW"}</span>
         {Object.keys(SITE_PRESETS).map(v => <a key={v} className={v === SITE_V ? "on" : ""} href={`./site.html?v=${v}`} title={SITE_PRESETS[v].name}>{v}</a>)}

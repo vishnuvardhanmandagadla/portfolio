@@ -96,8 +96,10 @@ export function Work({ onOpen }) {
         <div className="sec-label mono reveal">
           <span className="acc">( 02 )</span>&nbsp;&nbsp;SELECTED WORK&nbsp;&nbsp;·&nbsp;&nbsp;4 CASE STUDIES
         </div>
-        <h2 className="sec-title disp reveal-mask">
-          <span>Four AI systems, <em>all live,</em><br />all earning their keep in production.</span>
+        <h2 className="sec-title disp">
+          <span className="reveal-mask"><span>FOUR AI SYSTEMS, <em className="acc-i">ALL LIVE,</em></span></span>
+          <span className="reveal-mask"><span>ALL EARNING THEIR KEEP</span></span>
+          <span className="reveal-mask"><span>IN <em className="acc-i">PRODUCTION</em><span className="acc">.</span></span></span>
         </h2>
       </header>
 
@@ -111,7 +113,7 @@ export function Work({ onOpen }) {
           >
             <span className="wrow-no mono">N°{p.no}</span>
             <div className="wrow-main">
-              <h3 className="wrow-title disp">{p.title}</h3>
+              <h3 className="wrow-title disp">{p.title.toUpperCase()}</h3>
               <p className="wrow-one">{p.oneLiner}</p>
             </div>
             <div className="wrow-meta mono">
@@ -132,9 +134,9 @@ export function Quote() {
     <section id="quote">
       <div className="q-mark disp acc" aria-hidden="true">“</div>
       <blockquote className="q-text disp">
-        <span className="reveal-mask"><span>Intelligence is cheap.</span></span>
-        <span className="reveal-mask"><span>Trust is</span></span>
-        <span className="reveal-mask"><span><em>engineered.</em></span></span>
+        <span className="reveal-mask"><span>INTELLIGENCE IS CHEAP.</span></span>
+        <span className="reveal-mask"><span>TRUST IS</span></span>
+        <span className="reveal-mask"><span><em>ENGINEERED.</em></span></span>
       </blockquote>
       <div className="q-by mono reveal">— WORKING PRINCIPLE N°01</div>
     </section>
@@ -142,12 +144,13 @@ export function Quote() {
 }
 
 /* ── NUMBERS ────────────────────────────────────────────── */
-function Num({ value, prefix, suffix, label }) {
+function Num({ idx, value, prefix, suffix, label }) {
   const ref = useCountUp(value, { prefix, suffix });
   return (
     <div className="num reveal">
+      <span className="num-idx mono">{idx}</span>
       <span className="num-val disp" ref={ref}>0</span>
-      <span className="mono">{label}</span>
+      <span className="num-label mono">{label}</span>
     </div>
   );
 }
@@ -159,10 +162,10 @@ export function Numbers() {
         <span className="acc">( 03 )</span>&nbsp;&nbsp;MEASURED IN PRODUCTION, NOT NOTEBOOKS
       </div>
       <div className="num-grid">
-        <Num value={60} prefix="~" suffix="%" label="FEWER HALLUCINATIONS VS BASE MODEL" />
-        <Num value={40} prefix="~" suffix="%" label="FAQ ACCURACY GAIN — QLoRA FINE-TUNE" />
-        <Num value={25} suffix="+" label="AI PIPELINES IN PRODUCTION" />
-        <Num value={500} prefix="$" suffix="+" label="API COST SAVED / MO — SELF-HOSTED" />
+        <Num idx="M.01" value={60} prefix="~" suffix="%" label="FEWER HALLUCINATIONS VS BASE MODEL" />
+        <Num idx="M.02" value={40} prefix="~" suffix="%" label="FAQ ACCURACY GAIN — QLoRA FINE-TUNE" />
+        <Num idx="M.03" value={25} suffix="+" label="AI PIPELINES IN PRODUCTION" />
+        <Num idx="M.04" value={500} prefix="$" suffix="+" label="API COST SAVED / MO — SELF-HOSTED" />
       </div>
     </section>
   );
@@ -182,22 +185,63 @@ const STEPS = [
    "Evaluated against the questions customers actually ask, self-hosted or API-served, monitored in production. Finished means measured."],
 ];
 const PRINCIPLES = [
-  ["P.01", "Self-host when it counts",
+  ["P.01", "SELF-HOST WHEN IT COUNTS",
    "Ollama-served fine-tunes where privacy or per-query cost matters. Cloud frontier models where quality wins. The choice is an engineering decision, not a default."],
-  ["P.02", "Ground everything",
+  ["P.02", "GROUND EVERYTHING",
    "No naked LLM answers in production. Retrieval over live data, domain fine-tunes, and evals against the questions customers actually ask."],
-  ["P.03", "Automate the whole loop",
+  ["P.03", "AUTOMATE THE WHOLE LOOP",
    "Triage, retries, escalation and observability are part of the build — not an afterthought. Finished means nobody has to watch it."],
 ];
 
 export function Method() {
   const railRef = useStepRail();
+  const [pr, setPr] = useState(0);
+  const idxRef = useRef(null);
+  const sideRef = useRef(null);
+  const hoverRef = useRef(false);
+  const holdRef = useRef(null); // scrollY at tap: holds a manual pick until real scroll
+
+  /* scroll drives the open row: the heading level with the sticky
+     "/ OPERATING PRINCIPLES" label expands; hover takes over on desktop,
+     a tap holds its row until the user scrolls on (touch has no hover) */
+  useEffect(() => {
+    const el = idxRef.current;
+    if (!el) return;
+    const bars = el.querySelectorAll(".m-pr-bar"); // static rows — query once, not per frame
+    let raf;
+    const loop = () => {
+      if (!hoverRef.current) {
+        if (holdRef.current !== null && Math.abs(window.scrollY - holdRef.current) > 140) {
+          holdRef.current = null;
+        }
+        if (holdRef.current === null) {
+          const r = el.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < window.innerHeight) {
+            const s = sideRef.current ? sideRef.current.getBoundingClientRect() : null;
+            const line = Math.max(s ? s.top + 90 : 0, window.innerHeight * 0.24);
+            let active = 0;
+            bars.forEach((bar, i) => {
+              if (bar.getBoundingClientRect().top <= line) active = i;
+            });
+            setPr(active);
+          }
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const pick = i => { setPr(i); holdRef.current = window.scrollY; };
+
   return (
     <section id="method">
       <header className="sec-head">
         <div className="sec-label mono reveal"><span className="acc">( 04 )</span>&nbsp;&nbsp;METHOD</div>
-        <h2 className="sec-title disp reveal-mask">
-          <span>Raw model in. <em>Real product out.</em></span>
+        <h2 className="sec-title disp">
+          <span className="reveal-mask"><span>RAW MODEL IN.</span></span>
+          <span className="reveal-mask"><span><em>REAL PRODUCT OUT.</em></span></span>
         </h2>
         <p className="m-intro reveal">
           Five stages between a downloaded checkpoint and a system people trust —
@@ -220,14 +264,46 @@ export function Method() {
       </ol>
 
       <div className="m-principles">
-        <div className="m-pr-head mono reveal">/ OPERATING PRINCIPLES</div>
-        {PRINCIPLES.map(([idx, title, body]) => (
-          <div className="m-pr reveal" key={idx}>
-            <span className="mono m-pr-idx">{idx}</span>
-            <h3 className="disp">{title}</h3>
-            <p>{body}</p>
-          </div>
-        ))}
+        <aside className="m-pr-side" ref={sideRef}>
+          <div className="m-pr-head mono reveal">/ OPERATING PRINCIPLES</div>
+          <p className="m-pr-note reveal">
+            The rules every build answers to — whatever the model, stack or scale.
+          </p>
+        </aside>
+        <div
+          className="m-pr-index"
+          ref={idxRef}
+          onMouseEnter={() => { if (!isTouchDevice()) hoverRef.current = true; }}
+          onMouseLeave={() => { hoverRef.current = false; }}
+        >
+          {PRINCIPLES.map(([idx, title, body], i) => (
+            /* reveal lives on the wrapper: the row's className is
+               dynamic and a re-render would wipe the observer's "in" */
+            <div className="m-pr-mask reveal" key={idx}>
+              <div
+                className={`m-pr-row${i === pr ? " on" : ""}`}
+                onMouseEnter={() => setPr(i)}
+              >
+                <button
+                  type="button"
+                  className="m-pr-bar"
+                  aria-expanded={i === pr}
+                  onFocus={() => pick(i)}
+                  onClick={() => pick(i)}
+                >
+                  <span className="m-pr-no mono">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="m-pr-title disp">{title}</span>
+                  <span className="m-pr-idx mono">{idx}</span>
+                </button>
+                <div className="m-pr-fold" aria-hidden={i !== pr}>
+                  <div className="m-pr-foldin">
+                    <p className="m-pr-body">{body}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -241,9 +317,9 @@ export function About() {
         <div className="sec-label mono reveal"><span className="acc">( 05 )</span>&nbsp;&nbsp;ABOUT</div>
       </header>
       <p className="about-lede disp">
-        <span className="reveal-mask"><span>I'm Vishnu — I turn</span></span>
-        <span className="reveal-mask"><span>open models into</span></span>
-        <span className="reveal-mask"><span><em>systems people rely on.</em></span></span>
+        <span className="reveal-mask"><span>I'M VISHNU — I TURN</span></span>
+        <span className="reveal-mask"><span>OPEN MODELS INTO</span></span>
+        <span className="reveal-mask"><span><em>SYSTEMS PEOPLE RELY ON.</em></span></span>
       </p>
       <p className="about-p reveal">
         I fine-tune models on real data, ground them in retrieval so they tell the

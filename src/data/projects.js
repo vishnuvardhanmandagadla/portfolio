@@ -2,7 +2,7 @@ export const projects = [
   {
     no: "01",
     tag: "FINE-TUNING · RAG",
-    title: "Domain-adaptive QLoRA fine-tune on Qwen 2.5",
+    title: "DOMAIN-ADAPTIVE QLORA FINE-TUNE ON QWEN 2.5",
     oneLiner: "Brand-grounded answers, fully self-hosted — zero per-query API cost.",
     problem:
       "Off-the-shelf LLMs hallucinated on product-specific FAQs. Cloud API costs scaled with traffic — and sent private data outside the perimeter.",
@@ -23,7 +23,7 @@ export const projects = [
   {
     no: "02",
     tag: "RAG · MULTI-CHANNEL",
-    title: "One backend, two brands, every channel",
+    title: "ONE BACKEND, TWO BRANDS, EVERY CHANNEL",
     oneLiner:
       "A single FastAPI service running WhatsApp, web & mobile support for two products.",
     problem:
@@ -45,7 +45,7 @@ export const projects = [
   {
     no: "03",
     tag: "CONVERSATIONAL AI · VOICE",
-    title: "A voice agent that books the demo",
+    title: "A VOICE AGENT THAT BOOKS THE DEMO",
     oneLiner:
       "AI calls, qualifies and schedules — timezone-aware, compliance-gated, no humans.",
     problem:
@@ -67,7 +67,7 @@ export const projects = [
   {
     no: "04",
     tag: "LLM AUTOMATION",
-    title: "Sales outreach that runs itself",
+    title: "SALES OUTREACH THAT RUNS ITSELF",
     oneLiner:
       "Scrape → personalised emails → 24/7 reply triage. Zero humans in the loop.",
     problem:
@@ -87,3 +87,4 @@ export const projects = [
     link: "https://github.com/vishnuvardhanmandagadla/COLD-MAIL-AUTOMATION",
   },
 ];
+

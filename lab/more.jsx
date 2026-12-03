@@ -251,7 +251,7 @@ export function WorkD() {
         <div className="wgrid">
           <Grain look="dark" />
           {projects.map(p => (
-            <a className="wcell" key={p.no} href="#work" data-cursor="open" onClick={e => e.preventDefault()}>
+            <a className="wcell" key={p.no} href={`#/work/${p.no}`} data-project={p.no} data-cursor="open" onClick={e => e.preventDefault()}>
               <div className="wcell-in reveal">
                 <div className="wcell-row mono"><span>N°{p.no}</span><span className="live">● IN PRODUCTION</span></div>
                 <span className="wcell-ghost disp">{p.no}</span>
