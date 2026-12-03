@@ -398,7 +398,12 @@ export function createGrain(canvas, initial = {}) {
   // cfg.steady (project pages only): repaint in the same frame, so a gradient that has
   // just been created or resized never shows a black frame. The home page does NOT use
   // this — its black-while-resizing blink is wanted.
-  const onResize = () => { resize(); if (cfg.steady) draw(performance.now()); kick(); };
+  const onResize = () => {
+    // a parked (pre-built, off-screen) gradient is left alone: resizing and repainting it
+    // there would cost a slow frame that could land in the middle of the next page opening
+    if (cfg.steady && !canvas.closest(".proj")) return;
+    resize(); if (cfg.steady) draw(performance.now()); kick();
+  };
 
   // only spend GPU time on gradients that are actually on screen
   const io = new IntersectionObserver(([e]) => {
@@ -423,7 +428,8 @@ export function createGrain(canvas, initial = {}) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     ro.observe(canvas);
-    onResize();
+    if (cfg.steady) { resize(); draw(performance.now()); kick(); }   // one real paint now, to finish the start-up early
+    else onResize();
     canvas.dataset.ready = "1";
   };
   img.src = FIELD_WIDE;
