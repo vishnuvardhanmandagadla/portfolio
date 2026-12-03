@@ -246,3 +246,13 @@ a.a-li { display: block; color: inherit; text-decoration: none; transition: colo
 a.a-li:hover { color: var(--ember); }
 /* horizontal gallery in the full page: keep its header and cards clear of the floating nav pill */
 .site .gal-top { padding-top: 86px; }
+
+/* The Let's Talk box grows while you scroll. Without this the page itself got taller
+   mid-scroll, and the smooth scroll stopped short of the real end (a second flick of
+   the wheel was needed to reach the bottom). The space the box will grow into is now
+   held open underneath it from the start, so the page length never changes. That space
+   is always below the bottom edge of the screen while the box is growing, so nothing
+   looks different — the box still resizes every frame exactly as before. */
+.xC-frame { padding-bottom: calc((1 - var(--p)) * 48vh); }
+@media (min-width: 761px) { .site .xC-frame { padding-bottom: calc((1 - var(--p)) * (48vh - 48px)); } }
+@media (max-width: 760px) { .xC-frame { padding-bottom: calc((1 - var(--p)) * 30vh); } }

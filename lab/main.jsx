@@ -935,5 +935,8 @@ function Site() {
 }
 
 const isSite = document.documentElement.dataset.page === "site";
+// The intro belongs to the hero: always start a (re)load at the top, instead of letting
+// the browser restore the old scroll position and play the intro over another section.
+if (isSite) { try { history.scrollRestoration = "manual"; } catch {} window.scrollTo(0, 0); }
 introBus.active = isSite && !reduced();
 createRoot(document.getElementById("root")).render(isSite ? <Site /> : <App />);
