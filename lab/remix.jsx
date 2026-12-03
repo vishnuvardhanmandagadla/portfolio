@@ -92,7 +92,7 @@ export function ContactD() {
               <span className="mono xC-note">USUALLY REPLIES WITHIN A DAY</span>
             </div>
             <div className="xC-foot mono">
-              <span>GITHUB ↗</span><span>LINKEDIN ↗</span><span>RÉSUMÉ ↧</span>
+              <a href="https://github.com/vishnuvardhanmandagadla" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a href="https://www.linkedin.com/in/vishnu-vardhan-412962285" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a><a href="/assets/Vishnu_Resume.pdf" download>RÉSUMÉ ↧</a>
               <span className="xC-copy">© 2026 VISHNU VARDHAN MANDAGADLA</span>
             </div>
             <div className="f-mark disp" aria-hidden="true">VISHNU&nbsp;VARDHAN</div>

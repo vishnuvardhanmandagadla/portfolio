@@ -6,7 +6,7 @@ import { createGrain } from "./grain.js";
 /* grain looks — all repaint the same extracted light field */
 export const LOOKS = {
   dark:   { colorMix: 1, c1: "#140703", c2: "#D9450B", c3: "#FFD9A8", amount: 13 }, // char → ember → peach
-  hero:   { colorMix: 1, c1: "#140703", c2: "#D9450B", c3: "#FFD9A8", amount: 13, wind: [0.07, 0.07] }, // dark, with a clear wind towards the top-left
+  hero:   { colorMix: 1, c1: "#140703", c2: "#D9450B", c3: "#FFD9A8", amount: 13, wind: [0.017, 0.016] }, // dark; drifts towards the top-left at the original speed
   bright: { colorMix: 1, c1: "#B92E04", c2: "#F5540F", c3: "#FFB877", amount: 12 }, // all-orange field
   light:  { colorMix: 1, c1: "#FFFDFA", c2: "#FFDCC2", c3: "#FF5A14", amount: 6 },  // white with orange smoke
   mist:   { colorMix: 1, c1: "#F4F2EE", c2: "#FF9A5A", c3: "#E83D08", amount: 12, motion: 0.9, speed: 0.55, flow: 2.4 }, // page bone → peach → ember, slow drift

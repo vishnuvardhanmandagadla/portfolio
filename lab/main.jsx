@@ -349,7 +349,7 @@ const AboutCols = () => (
     <div className="a-col reveal"><h4 className="mono">/ CURRENTLY</h4>
       <div className="a-li mono">FINE-TUNING SMALL OPEN MODELS</div><div className="a-li mono">BUILDING WITH MCP &amp; CLAUDE API</div><div className="a-li mono">DESIGNING EVAL SUITES</div></div>
     <div className="a-col reveal"><h4 className="mono">/ ELSEWHERE</h4>
-      <div className="a-li mono">GITHUB ↗</div><div className="a-li mono">LINKEDIN ↗</div><div className="a-li mono">EMAIL ↗</div></div>
+      <a className="a-li mono" href="https://github.com/vishnuvardhanmandagadla" target="_blank" rel="noopener noreferrer">GITHUB ↗</a><a className="a-li mono" href="https://www.linkedin.com/in/vishnu-vardhan-412962285" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a><a className="a-li mono" href={`mailto:${EMAIL}`}>EMAIL ↗</a></div>
   </div>
 );
 
@@ -727,7 +727,12 @@ const SITE_PRESETS = {
   3: { name: "WHITE HEAT", picks: { loader: "B", hero: "B", skills: "G", work: "A", numbers: "J", quote: "B", method: "E", about: "C", contact: "B" } },
 };
 const SITE_V = SITE_PRESETS[SITE_Q.get("v")] ? SITE_Q.get("v") : "";
+// The approved build (root index.html, <html data-live="1">): the user's confirmed
+// picks, fixed — no query overrides, no saved lab picks, no preview switcher.
+const SITE_LIVE = document.documentElement.dataset.live === "1";
+const LIVE_PICKS = { loader: "A", hero: "A", skills: "F", work: "A", numbers: "B", quote: "B", method: "E", about: "C", contact: "D" };
 const SITE_PICKS = (() => {
+  if (SITE_LIVE) return { ...SITE_DEFAULT, ...LIVE_PICKS };
   const base = { ...SITE_DEFAULT, ...(SITE_V ? SITE_PRESETS[SITE_V].picks : {}) };
   if (SITE_MINE) { try { Object.assign(base, JSON.parse(localStorage.getItem("vm-lab-picks") || "{}")); } catch {} }
   LAB.forEach(b => { const v = (SITE_Q.get(b.id) || "").toUpperCase(); if (b.options.some(o => o.key === v)) base[b.id] = v; });
@@ -919,12 +924,12 @@ function Site() {
       </main>
       <SiteEnd />
       {ready && <ProjectHost onChange={setHasProj} />}
-      <nav className="site-chip mono" aria-label="Preview switcher">
+      {!SITE_LIVE && <nav className="site-chip mono" aria-label="Preview switcher">
         <span>{SITE_V ? `PREVIEW ${SITE_V} — ${SITE_PRESETS[SITE_V].name}` : SITE_MINE ? "YOUR PICKS" : "FIRST PREVIEW"}</span>
         {Object.keys(SITE_PRESETS).map(v => <a key={v} className={v === SITE_V ? "on" : ""} href={`./site.html?v=${v}`} title={SITE_PRESETS[v].name}>{v}</a>)}
         <a className={SITE_MINE ? "on" : ""} href="./site.html?mine">YOURS</a>
         <a href="./index.html" title={LAB.map(b => `${b.title.split(" ")[0]} ${SITE_PICKS[b.id]} - ${siteOpt(b.id).name}`).join(" · ")}>← LAB</a>
-      </nav>
+      </nav>}
     </div>
   );
 }

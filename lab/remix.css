@@ -221,3 +221,28 @@
    every frame while the panel eases into its rounded frame after the intro.
    Same pixels, same resolution — only the per-frame resize is gone. */
 .site .heroA-panel > .grain-cv { inset: auto; left: 50%; top: 50%; width: 100vw; height: 100svh; min-height: 100%; transform: translate(-50%, -50%); }
+
+/* Let's Talk: everything inside the box scales with the screen's HEIGHT as well as
+   its width, so the fully opened box (one screen tall) always holds the whole
+   layout — status row, title, e-mail, links and the name — without cutting any of
+   it on short or wide-and-low windows. Only sizes change; the expansion is untouched. */
+.xC-in { padding-top: clamp(14px, min(2.8vw, 4vh), 40px); }
+.xC-talk { font-size: clamp(54px, min(13.4vw, 25vh), 216px); }
+.xC-act { margin-top: clamp(10px, min(2.6vw, 3.2vh), 34px); }
+.xC-foot { padding-top: clamp(12px, 3vh, 44px); }
+.xC .f-mark { margin-top: clamp(4px, 1.2vh, 12px); font-size: clamp(30px, min(7.4vw, 12vh), 120px); }
+@media (max-height: 620px) {
+  .xC-panel { min-height: max(calc(52vh + var(--p) * 48vh), 400px); }
+}
+/* in the full page a black closing strip sits under the box: the opened box is one
+   screen tall MINUS that strip, so box + strip fill the screen exactly and the
+   status row at the top of the box is not pushed off-screen at the end of the page */
+@media (min-width: 761px) { .site .xC-panel { min-height: max(calc(52vh + var(--p) * (48vh - 48px)), 400px); } }
+
+/* profile links are real links */
+.xC-foot a { color: inherit; text-decoration: none; transition: color 0.3s var(--ease); }
+.xC-foot a:hover { color: #fff; }
+a.a-li { display: block; color: inherit; text-decoration: none; transition: color 0.3s var(--ease); }
+a.a-li:hover { color: var(--ember); }
+/* horizontal gallery in the full page: keep its header and cards clear of the floating nav pill */
+.site .gal-top { padding-top: 86px; }

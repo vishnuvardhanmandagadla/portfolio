@@ -203,7 +203,7 @@ const BASE = {
   amount: 13, size: 1, chroma: 0.3, animate: true,   // the saved "film" look
   motion: 0.6, speed: 0.8, flow: 2.0,                // smoke
   colorMix: 0, c1: "#150802", c2: "#c2410c", c3: "#ffd9a8",
-  wind: [0.03, 0.026],                               // towards the top-left
+  wind: [0.020, -0.012],                             // the original slow drift — do not change (user prefers it)
   gust: 0, offset: [0, 0],
   spread: -1, a1: "#FFFDFA", a2: "#FFDCC2", a3: "#FF5A14",
 };
@@ -363,6 +363,9 @@ export function createGrain(canvas, initial = {}) {
   // its size changes, so a gradient that is being resized — the Contact D frame while
   // it grows, a skills pill while it widens — goes black while it moves and blinks
   // back as the motion eases out. Do not add a synchronous draw() here.
+  // Also tried and removed (2026-12-03): skipping the draw that a resize is about to
+  // wipe, and scissoring to the on-screen rows. Both made the expansion smoother and
+  // both weakened the blink — the brief stall on each resize is part of how it looks.
   const onResize = () => { resize(); kick(); };
 
   // only spend GPU time on gradients that are actually on screen
