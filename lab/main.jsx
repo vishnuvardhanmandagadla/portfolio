@@ -903,7 +903,6 @@ const SiteEnd = () => (
 
 function Site() {
   const [ready, setReady] = useState(false);
-  const [hasProj, setHasProj] = useState(false);
   useLenis();
   useEffect(() => { warmProjectGrains(); }, []);
   useEffect(() => {
@@ -911,7 +910,7 @@ function Site() {
     if (window.__lenis) ready ? window.__lenis.start() : window.__lenis.stop();
   }, [ready]);
   return (
-    <div className={`site${ready ? "" : " pre"}${hasProj ? " has-proj" : ""}`}>
+    <div className={`site${ready ? "" : " pre"}`}>
       <Cursor />
       <SiteLoader onDone={() => setReady(true)} />
       <SiteNav ready={ready} />
@@ -924,7 +923,7 @@ function Site() {
         ))}
       </main>
       <SiteEnd />
-      {ready && <ProjectHost onChange={setHasProj} />}
+      {ready && <ProjectHost />}
       {!SITE_LIVE && <nav className="site-chip mono" aria-label="Preview switcher">
         <span>{SITE_V ? `PREVIEW ${SITE_V} — ${SITE_PRESETS[SITE_V].name}` : SITE_MINE ? "YOUR PICKS" : "FIRST PREVIEW"}</span>
         {Object.keys(SITE_PRESETS).map(v => <a key={v} className={v === SITE_V ? "on" : ""} href={`./site.html?v=${v}`} title={SITE_PRESETS[v].name}>{v}</a>)}

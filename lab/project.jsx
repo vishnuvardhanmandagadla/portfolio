@@ -242,7 +242,7 @@ export function warmProjectGrains() { warmGrain("pj-a", "hero"); warmGrain("pj-b
 
 /* ── host: listens for clicks, owns the URL and the layers ─── */
 let uid = 0;
-export function ProjectHost({ onChange }) {
+export function ProjectHost() {
   const [layers, setLayers] = useState([]);
   const live = useRef(layers);
   live.current = layers;
@@ -307,7 +307,9 @@ export function ProjectHost({ onChange }) {
 
   const any = layers.length > 0;
   useEffect(() => {
-    onChange?.(any);
+    // set straight on the element: a state change up in the page would re-render the
+    // whole home page at the moment of the click and delay the opening
+    document.querySelector(".site")?.classList.toggle("has-proj", any);
     // gradients under the layer stop drawing while it covers them
     if (any) document.documentElement.dataset.cover = "1"; else delete document.documentElement.dataset.cover;
   }, [any]);
