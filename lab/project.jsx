@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Lenis from "lenis";
-import { PooledGrain, warmGrain, Chars, useMarquee, useScrub, reduced, touch } from "./shared.jsx";
+import { PooledGrain, warmGrain, Chars, useMarquee, useScrub, reduced, touch, lite } from "./shared.jsx";
 import { projects } from "../src/data/projects.js";
 import { Odo } from "./more.jsx";
 
@@ -238,7 +238,11 @@ function Layer({ L, onOpened, onBack, onNext }) {
 }
 
 /* build the project pages' gradients ahead of time (called once, while the intro plays) */
-export function warmProjectGrains() { warmGrain("pj-a", "hero"); warmGrain("pj-b", "hero"); warmGrain("pj-band", "bright"); }
+export function warmProjectGrains() {
+  warmGrain("pj-a", "hero");
+  if (lite()) return;                 // phones: one spare only, the WebGL context budget is half of desktop's
+  warmGrain("pj-b", "hero"); warmGrain("pj-band", "bright");
+}
 
 /* ── host: listens for clicks, owns the URL and the layers ─── */
 let uid = 0;

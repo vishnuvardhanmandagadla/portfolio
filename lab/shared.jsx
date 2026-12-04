@@ -20,19 +20,58 @@ export const touch = () => window.matchMedia("(hover: none), (pointer: coarse)")
 /* the full page's intro drives the hero's own canvas through this */
 export const introBus = { active: false, apis: new Set() };
 
-export function Grain({ look = "dark", className = "", intro = false, steady = false }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    let api;
-    const led = intro && introBus.active;
-    const cfg = led ? { ...LOOKS[look], spread: 0, a1: LOOKS.light.c1, a2: LOOKS.light.c2, a3: LOOKS.light.c3 } : LOOKS[look];
-    try { api = createGrain(ref.current, steady ? { ...cfg, steady: true } : cfg); } catch (err) { console.error(err); }
-    if (led && api) introBus.apis.add(api);
-    return () => { introBus.apis.delete(api); api?.destroy(); };
-  }, [look]);
-  return <canvas className={`grain-cv grain-${look} ${className}`} ref={ref} aria-hidden="true" />;
-}
+/* Phones allow only ~8 WebGL contexts per page (desktop: 16) and silently kill the oldest
+   one past that — which was the hero (a white panel with a broken-image icon). On those
+   devices a gradient only holds a context while it is near the screen. Desktop is
+   untouched: every gradient is created once and kept. */
+export const lite = () => touch() || window.innerWidth <= 760;
+const DARK_LOOKS = { dark: 1, hero: 1, bright: 1 };
+const onLost = (canvas, look) => e => {
+  e.preventDefault();
+  canvas.style.visibility = "hidden";                       // never show the browser's broken-canvas icon
+  if (DARK_LOOKS[look]) canvas.parentElement?.classList.add("grain-lost");   // warm CSS gradient instead
+};
 
+export function Grain({ look = "dark", className = "", intro = false, steady = false }) {
+  const ref = useRef(null), holder = useRef(null);
+  const isLite = useRef(lite()).current;
+  const [near, setNear] = useState(!isLite || intro);
+  const [gen, setGen] = useState(0);            // a fresh <canvas> each time: a released context cannot be reused
+
+  useEffect(() => {
+    if (!isLite) return;
+    const host = holder.current?.parentElement;
+    if (!host) return;
+    let on = near;
+    const check = () => {
+      const r = host.getBoundingClientRect(), vh = window.innerHeight;
+      const d = r.bottom < 0 ? -r.bottom : r.top > vh ? r.top - vh : 0;      // distance from the screen
+      if (!on && d < vh * 0.45) { on = true; setGen(g => g + 1); setNear(true); }
+      else if (on && d > vh * 1.1) { on = false; setNear(false); }
+    };
+    check();
+    const id = setInterval(check, 200);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    let api;
+    const led = intro && introBus.active && gen === 0;      // only the very first mount is driven by the intro
+    const cfg = led ? { ...LOOKS[look], spread: 0, a1: LOOKS.light.c1, a2: LOOKS.light.c2, a3: LOOKS.light.c3 } : LOOKS[look];
+    const lost = onLost(canvas, look);
+    canvas.addEventListener("webglcontextlost", lost);
+    try { api = createGrain(canvas, steady ? { ...cfg, steady: true } : cfg); } catch (err) { console.error(err); lost({ preventDefault() {} }); }
+    if (led && api) introBus.apis.add(api);
+    return () => { canvas.removeEventListener("webglcontextlost", lost); introBus.apis.delete(api); api?.destroy(); };
+  }, [look, near, gen]);
+
+  return <>
+    {isLite && <i ref={holder} hidden />}
+    {near && <canvas key={gen} className={`grain-cv grain-${look} ${className}`} ref={ref} aria-hidden="true" />}
+  </>;
+}
 /* letters rise out of a mask, one after another */
 export function Chars({ text, start = 0 }) {
   return (
@@ -172,7 +211,11 @@ export function PooledGrain({ look = "dark", keys }) {
     item.canvas.className = `grain-cv grain-${look}`;
     el.parentNode.insertBefore(item.canvas, el);
     item.api?.redraw();                       // painted before the browser shows this frame
-    return () => { item.wrap.appendChild(item.canvas); item.canvas.className = "grain-cv"; item.busy = false; };
+    return () => {
+      item.wrap.appendChild(item.canvas); item.canvas.className = "grain-cv"; item.busy = false;
+      // phones: give the context back (all but the first one, kept ready for the next opening)
+      if (lite() && key !== "pj-a") { item.api?.destroy(); item.wrap.remove(); pool.delete(key); }
+    };
   }, [look]);
   return <i ref={slot} hidden />;
 }

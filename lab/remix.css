@@ -256,3 +256,13 @@ a.a-li:hover { color: var(--ember); }
 .xC-frame { padding-bottom: calc((1 - var(--p)) * 48vh); }
 @media (min-width: 761px) { .site .xC-frame { padding-bottom: calc((1 - var(--p)) * (48vh - 48px)); } }
 @media (max-width: 760px) { .xC-frame { padding-bottom: calc((1 - var(--p)) * 30vh); } }
+
+/* a gradient whose WebGL context was lost: a still, warm gradient instead of an empty panel */
+.grain-lost { background: linear-gradient(118deg, #2A0D04 0%, #8E2C08 42%, #D9450B 74%, #F0884A 100%) !important; }
+
+/* phones: the email button's long address must leave room for its arrow */
+@media (max-width: 520px) {
+  .xC .btn-lg { max-width: 100%; padding: 8px 8px 8px 18px; gap: 10px; font-size: clamp(8.5px, 2.75vw, 12px); letter-spacing: 0.06em; }
+  .xC .btn-lg > span:first-child { min-width: 0; white-space: nowrap; }
+  .xC .btn-lg .arr { flex: none; width: 36px; height: 36px; }
+}
