@@ -266,3 +266,9 @@ a.a-li:hover { color: var(--ember); }
   .xC .btn-lg > span:first-child { min-width: 0; white-space: nowrap; }
   .xC .btn-lg .arr { flex: none; width: 36px; height: 36px; }
 }
+
+/* phones: LET'S / TALK. on two lines, larger */
+@media (max-width: 760px) {
+  .xC-talk { font-size: clamp(78px, min(28vw, 17vh), 150px); line-height: 0.88; }
+  .xC-talk .tone { display: block; }
+}
