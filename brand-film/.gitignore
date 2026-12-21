@@ -1,0 +1,9 @@
+node_modules/
+frames/
+__pycache__/
+ident/*.bin
+ident/pieces*.json
+ident/b2.json
+ident/b2-preview.png
+logo-film-b2-*.mp4
+!videos/*.mp4

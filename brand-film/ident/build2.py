@@ -1,0 +1,111 @@
+"""film2.js = the passes of film.js + new aircraft, path, cameras. Run once after editing film.js or this file."""
+s=open("film.js",encoding="utf8").read()
+def cut(a,b): i=s.index(a); return s[i:s.index(b,i)]
+look=cut("/* ── shared look","const JV="); studio=cut("vec3 studio(vec3 d){","void main(){ vec3 n=normalize(vN)")
+passes=cut("/* ── full-screen passes","function sunDir(t)"); tail=s[s.index("window.render=render;"):]; band="float band(float e,float c,float w){return exp(-pow(abs((e-c)/w),3.636));}\n"
+def r(x,a,b): assert a in x,a[:70]; return x.replace(a,b,1)
+PTH="vec2 pth(float s){return wv*vec2(9.*sin(s*.050)+1.6*sin(s*.097+1.3),2.4*sin(s*.061+.8));}"
+p=passes
+p=r(p,"uniform vec3 cp,sun;uniform float scr,","uniform vec3 cp,sun;uniform float wv,topC,floor_,disc,scr,"); p=r(p,"float map(vec3 p,bool fine){ vec3 q=p+vec3(0.,-scr,0.);",PTH+"\nfloat map(vec3 p,bool fine){ vec2 p0=pth(scr); vec3 q=p+vec3(p0.x,-scr,p0.y);")
+p=r(p,"if(base<-.05)return 0.;","base+=floor_*smoothstep(-1.6,-5.5,p.z)*.55-topC*smoothstep(-3.5,-.5,p.z); if(base<-.05)return 0.;")
+p=r(p,"float r=length(p.xy)*1.; base-=smoothstep(clearR,clearR-2.5,length(p))*clearK;","vec2 tc=(p.xz-(pth(scr-p.y)-p0))*vec2(1.,1.3); float rw=length(tc)+(texture(vol,q*.021+.6).r-.5)*8.+(w-.4)*3.; base-=smoothstep(clearR,clearR*.4,rw)*clearK*1.5;")
+p=r(p,"+CHAMP*pow(max(mu,0.),180.)*1.2;","+CHAMP*pow(max(mu,0.),180.)*1.2; if(disc>0.){float an=acos(clamp(mu,-1.,1.)); bg+=(CHAMP*1.9+AMB*.8)*smoothstep(disc,disc*.965,an)+(ORA*.9+AMB*.25)*exp(-max(an-disc,0.)*7.);}")
+p=r(p,"map(p,true)*dens*","map(p,true)*dens*mix(airK,1.,smoothstep(airD*.55,airD*1.25,x))*"); p=r(p,"uniform float wv,","uniform float airD,airK,haze,wv,"); p=r(p,"clamp(.26+rd.z*-.10","clamp(.34+rd.z*-.10"); p=r(p,"clamp(amb+li*(.62+ph*.42),0.,1.15)","clamp(amb+li*(.62+ph*.42),0.,1.15)*valK"); p=r(p,"uniform float airD,","uniform float valK,airD,"); p=r(p,"float amb=.10+","float amb=.15+"); p=r(p,"1.-exp(-x*.012)","1.-exp(-x*haze)"); p=r(p,"asp:W/Hh,dens:1}","asp:W/Hh,dens:1,valK:1,airD:1,airK:0,haze:.03,wv:1,topC:0,floor_:0,disc:0}")
+head=r(s[:s.index("/* ── shared look")],'"/pieces.json"','"/pieces2.json"'); head=head[:head.index("const DUR=")]+head[head.index("const cl=(x"):]
+head=head.replace(', OA=Q.has("oa")?+Q.get("oa"):90',"")
+new=r'''
+const VAR=Q.get("v")||"a", E0={a:7.8,b:8.8,c:9.0}[VAR], SET=E0+5.6, DUR=SET+2.6, V=(x,y,z)=>new T.Vector3(x,y,z), PI=Math.PI, S5=x=>{x=cl(x);return x*x*x*(x*(x*6-15)+10)};
+const at=new T.DataTexture(new Uint8Array(await (await fetch("/b2.bin")).arrayBuffer()),1600,2100,T.RGBAFormat); at.minFilter=T.LinearMipmapLinearFilter; at.magFilter=T.LinearFilter; at.generateMipmaps=true; at.anisotropy=8; at.needsUpdate=true;
+'''+look+r'''
+/* one mesh, two forms: bomber (posB) and logo piece (position); the wings travel on an arc, so they sweep instead of melting */
+const JV=`attribute vec3 posB; attribute vec2 plan; attribute float side; uniform float m; varying vec3 vP,vA,vX,vY,vZ,vW; varying vec2 vQ; varying float vS;
+void main(){ float a=m*1.5707963; vec3 p=vec3(mix(posB.x,position.x,1.-cos(a)),mix(posB.y,position.y,sin(a)),mix(posB.z,position.z,smoothstep(.15,1.,m)));
+ vA=normal; vQ=plan; vS=side; mat3 N=mat3(modelViewMatrix); vX=N[0]; vY=N[1]; vZ=N[2]; vec4 w=modelViewMatrix*vec4(p,1.); vP=w.xyz; vW=(modelMatrix*vec4(p,1.)).xyz; gl_Position=projectionMatrix*w; }`;
+const JF=LOOK+`varying vec3 vP,vA,vX,vY,vZ,vW; varying vec2 vQ; varying float vS; uniform sampler2D at; uniform float envT,top,m,chrome,gleam,sunP,dim; uniform vec3 sunV,upV;
+'''+band+studio+r'''
+void main(){ float row=vS>0.?0.:1.; vec2 q=clamp(vQ,vec2(.001),vec2(.998)); vec3 tn=texture2D(at,vec2(q.x,(q.y+row)/3.)).xyz*2.-1.; vec3 nb=normalize(vec3(tn.x,-tn.y,tn.z*(vS>0.?1.:-1.))); vec4 mk=texture2D(at,vec2(q.x,(q.y+2.)/3.))*step(0.,vS);
+  float k=smoothstep(.35,.98,m); vec3 nl=normalize(mix(nb,normalize(vA),k)); vec3 n=normalize(vX*nl.x+vY*nl.y+vZ*nl.z),v=normalize(-vP); if(dot(n,v)<0.)n=normalize(n-v*dot(n,v)*1.02); float Z=clamp(dot(n,v),0.,1.);
+  vec3 r=reflect(-v,n), st=studio(r); float fr=pow(1.-Z,4.),l=dot(st,vec3(.2126,.7152,.0722));
+  // liquid chrome, as in the still
+  vec3 cop=l*(ORA*1.55+AMB*.55)+max(l-.62,0.)*CHAMP*1.1+BURG*.12, c=mix(st,cop,top*.80); c*=.30+.70*smoothstep(0.,.42,Z); c+=fr*(ORA*.55+CHAMP*.12);
+  // stealth skin: satin coating lit by the burning sky
+  vec3 alb=mix(vec3(.070,.068,.076),vec3(.50,.115,.022),top); float up=dot(n,upV)*.5+.5, su=max(dot(n,sunV),0.), sp=max(dot(r,sunV),0.);
+  vec3 b=alb*(mix(BURG*1.6+ORA*.10,AMB*.62+CHAMP*.20,up)+mix(PEARL,CHAMP,top)*su*1.7*sunP)+mix(vec3(.75),vec3(1.,.6,.4),top)*(CHAMP*pow(sp,7.)*.17+CHAMP*pow(sp,45.)*.55)*sunP+st*st*mix(vec3(.115),vec3(.15,.06,.02),top)+fr*(AMB*.85+CHAMP*.2);
+  b*=(1.-.80*mk.r)*dim; b=mix(b,DARK*.25+st*.02,mk.b); b+=mk.a*(ORA*1.6+AMB*.7)*(1.-m); b=mix(b,DARK*.35+st*.10+CHAMP*pow(sp,60.)*1.5+fr*AMB*.5,mk.g);
+  // the coating turns to metal behind a line of light that runs along the formation
+  float e=chrome*7.4-3.2, w=smoothstep(e+.55,e-.55,vW.y)*step(.001,chrome), ln=exp(-pow((vW.y-e)/.30,2.))*step(.001,chrome)*step(chrome,.999); c=mix(b,c,w)+ln*(CHAMP*.42+AMB*.25);
+  float g=(vW.x*.55+vW.y)-gleam; c+=exp(-g*g*7.)*(PEARL*.55+c*.8);
+  gl_FragColor=vec4(c,1.);}`;
+const sunV={value:V(0,0,1)}, upV={value:V(0,0,1)}, envT={value:0}, chrome={value:0}, gleam={value:-99}, sunP={value:1}, dim={value:1};
+const scene=new T.Scene(), jets=pieces.map((p,i)=>{ const g=new T.BufferGeometry(),n=p.pos.length/3; g.setAttribute("position",new T.Float32BufferAttribute(p.pos,3)); g.setAttribute("posB",new T.Float32BufferAttribute(p.posB,3)); g.setAttribute("normal",new T.Float32BufferAttribute(p.nor,3)); g.setAttribute("plan",new T.Float32BufferAttribute(p.plan,2)); g.setAttribute("side",new T.Float32BufferAttribute(Array.from({length:n},(_,k)=>k<n/2?1:-1),1)); g.setIndex(p.idx);
+  const mt=new T.ShaderMaterial({vertexShader:JV,fragmentShader:JF,side:T.DoubleSide,uniforms:{at:{value:at},m:{value:0},top:{value:i?0:1},envT,chrome,gleam,sunV,upV,sunP,dim}}), J=new T.Mesh(g,mt); J.frustumCulled=false; J.rotation.order="ZXY"; J.userData={p,mt}; scene.add(J); return J});
+const FIN=pieces.map(p=>V(p.c[0],p.c[1],0));
+
+/* vapour from the wingtips and soft exhaust haze */
+const glow=new T.Scene(), GF=LOOK+`varying vec2 vU; uniform float pow_,kind; void main(){float x=clamp(abs(vU.x*2.-1.),0.,1.),y=clamp(vU.y,0.,1.); float a;vec3 c; if(kind<.5){a=pow(1.-x,1.8)*pow(1.-y,2.2);c=(ORA*1.1+AMB*.7)*a;} else {a=pow(1.-x,1.6)*pow(1.-y,1.35)*smoothstep(0.,.03,y);c=(CHAMP*.55+AMB*.45)*a;} gl_FragColor=vec4(c*pow_,0.);}`;
+const ribbon=(kind,N)=>{const g=new T.BufferGeometry(),uv=new Float32Array(N*4),ix=[]; for(let k=0;k<N;k++){uv.set([0,k/(N-1),1,k/(N-1)],k*4); if(k<N-1)ix.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2)} g.setAttribute("position",new T.BufferAttribute(new Float32Array(N*6),3)); g.setAttribute("uv",new T.BufferAttribute(uv,2)); g.setIndex(ix);
+  const q=new T.Mesh(g,new T.ShaderMaterial({vertexShader:"varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}",fragmentShader:GF,uniforms:{pow_:{value:1},kind:{value:kind}},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendEquation:T.AddEquation})); q.frustumCulled=false; q.userData.N=N; glow.add(q); return q};
+jets.forEach(J=>{J.userData.trail=[ribbon(1,48),ribbon(1,48)]; J.userData.burn=[ribbon(0,20),ribbon(0,20)]});
+const cam=new T.PerspectiveCamera(40,W/Hh,.05,400);
+
+/* ── the flight path: a winding corridor through the clouds, as a function of distance flown ── */
+const BASE={a:25,b:16,c:27}[VAR], OFF={a:30,b:12,c:60}[VAR]+(+Q.get("oa")||0), speed=t=>mix(BASE,3,S5((t-E0-1.2)/4.6));
+const SC=[OFF]; for(let k=1;k<=(DUR+1)*240;k++)SC.push(SC[k-1]+speed(k/240)/240); const dist=t=>{const x=cl(t*240,0,SC.length-2),k=Math.floor(x);return mix(SC[k],SC[k+1],x-k)};
+const weave=t=>({a:1,b:.45,c:1.05}[VAR])*(1-S5((t-E0+.2)/3.6)); let wv=1;
+const pth=s=>[wv*(9*Math.sin(s*.050)+1.6*Math.sin(s*.097+1.3)),wv*2.4*Math.sin(s*.061+.8)], dv=s=>[wv*(9*.050*Math.cos(s*.050)+1.6*.097*Math.cos(s*.097+1.3)),wv*2.4*.061*Math.cos(s*.061+.8)], d2=s=>-wv*(9*.0025*Math.sin(s*.050)+1.6*.0094*Math.sin(s*.097+1.3));
+const on=(p,s)=>{const a=pth(s-p.y),b=pth(s);p.x+=a[0]-b[0];p.z+=a[1]-b[1];return p};   // put a point of the formation on the path
+
+/* ── shots: slots (x,y,z,extra roll) for [orange, middle, lead] + camera ── flight is towards -Y ── */
+const VEE=[[3.5,1.7,-.2],[-3.4,.9,.25],[0,-2.4,0]], P3=(a,b,u)=>a.map((x,k)=>mix(x,b[k],u));
+const SHOTS={
+ a:[ {t:0,  sun:[.35,-1,.30],cover:.60,R:8.5,K:.75, slot:(i,u)=>{const o=[.42,.24,0][i],y=11-18.5*ss(0,2.1,u-o+.12);return [[2.5,y,1.8-ss(.6,2.4,u)*1.3],[-2.5,y,2.1-ss(.6,2.4,u)*1.5],[0,y,1.35-ss(.5,2.2,u)*1.0]][i]}, cam:(u,x)=>({p:[0,0,mix(-.5,2.3,ss(1.2,2.7,u))],l:[0,-12,2.6-2.4*ss(.7,2.2,u)],f:mix(70,48,x),r:.35,sh:Math.exp(-Math.pow((u-.95)/.42,2))*.10})},
+     {t:2.7,sun:[-.6,.55,.55],cover:.60,R:8,K:.75, slot:(i,u)=>[VEE[i][0]*(i?1.05:1.35),VEE[i][1]*1.4,VEE[i][2]+n1(u,i)*.2], cam:(u,x)=>({p:P3([2.6,-18,2.6],[-1.6,-12.0,3.6],io(x)),l:[0,-.4,0],f:27,r:.30,sh:.012})},
+     {t:5.1,sun:[.45,-.8,.55],cover:.61,R:8.5,K:.72, slot:(i,u)=>[VEE[i][0]*mix(1,.92,u/2.7),VEE[i][1]+n1(u*.8,i)*.25,VEE[i][2]+n1(u,i+3)*.2], cam:(u,x)=>({p:P3([7.2,5.4,1.7],[4.6,7.2,3.4],ss(0,1,x)),l:P3([1.0,-.4,0],[0,-1.4,0],x),f:mix(50,54,x),r:.45,sh:.02})} ],
+ b:[ {t:0,  sun:null,cover:.74,R:3,K:0,dens:.30,disc:.135, slot:(i,u)=>{const y=[7.6,5.2,1.6][i]-3.1*(u-1.25);return [[2.9,y,0],[-2.9,y,0],[0,y,0]][i]}, cam:(u,x)=>({sph:[.35+.10*x,-1.05+.05*x,19,0,-.2,0],f:mix(25,22,x),r:0})},
+     {t:3.7,sun:[-.35,-1,.30],cover:.63,R:9,K:.7, slot:(i,u)=>[[4.3,-3.4,.1],[-5.4,-4.2,.5],[0,0,0]][i], cam:(u,x)=>({p:P3([-2.35,2.15,.62],[-.75,2.65,1.05],ss(0,1,x)),l:P3([.55,-1.1,.02],[.25,-1.9,.05],x),f:mix(40,46,x),r:.7,sh:.004})},
+     {t:6.2,sun:[.30,-1,.17],cover:.70,R:7,K:.6,floor:1, slot:(i,u)=>[VEE[i][0]*1.05,VEE[i][1],VEE[i][2]+n1(u,i)*.15], cam:(u,x)=>({p:P3([-6.4,7.4,2.2],[-3.4,8.0,4.6],ss(0,1,x)),l:[0,-2,.1],f:mix(40,44,x),r:.4,sh:.008})} ],
+ c:[ {t:0,  sun:[-.4,-1,.32],cover:.60,R:8.5,K:.72, slot:(i,u)=>[[mix(1.7,.25,ss(.7,2.4,u)),mix(8.2,1.6,ss(.5,2.3,u)),mix(-3.6,-.35,ss(.6,2.0,u))],[-2.7,-5.4,.35],[2.3,-7.6,-.1]][i], cam:(u,x)=>({p:[0,8.8-x*.8,2.7],l:[0,-5,-.2],f:mix(37,43,x),r:.4,sh:.012+.03*Math.exp(-Math.pow((u-1.3)/.4,2))})},
+     {t:2.8,sun:[.55,.6,.5],cover:.60,R:8,K:.75, slot:(i,u)=>[[mix(1.9,.2,ss(0,2,u)),mix(15,4.6,ss(0,2.5,u)),mix(1.6,.9,u/2.4)],[-2.5,-.6,.2],[2.4,-1.8,-.2]][i], cam:(u,x)=>({p:P3([-2.4,-18,3.0],[1.8,-13.5,3.4],ss(0,1,x)),l:[0,0,.75],f:mix(27,32,x),r:.3,sh:.012})},
+     {t:5.0,sun:[.5,-.9,.42],cover:.60,R:9,K:.72, slot:(i,u)=>{const b=S5(u/1.1)*(1-S5((u-1.1)/1.2)),d=S5(u/.55)*(1-S5((u-.5)/.6)),e=S5((u-1.0)/.55)*(1-S5((u-1.6)/.7));return [[0,1.0,0,-.1*d],[-2.0-b*2.7,-5.0,.2+b*.6,-.5*d+.5*e],[2.0+b*3.5,-6.4,-b*.4,.5*d-.5*e]][i]}, cam:(u,x)=>({p:[.5*Math.cos(u),6.3,2.9],l:[0,-5,-.3],f:mix(50,43,x),r:.5,sh:.02})},
+     {t:7.1,val:.76,sun:[.5,-.75,.5],cover:.61,R:8.5,K:.72, slot:(i,u)=>[[mix(.6,3.2,ss(0,1.9,u)),mix(5.2,1.8,ss(0,1.9,u)),mix(.9,-.1,ss(0,1.9,u)),.35*Math.sin(cl(u/1.9)*PI)],[-3.2,.7,.25],[0,-2.4,0]][i], cam:(u,x)=>({p:P3([7.4,-5.0,1.6],[7.4,3.0,2.9],ss(0,1,x)),l:P3([1.2,1.1,0],[.5,-.2,-.1],x),f:mix(54,44,x),r:.35,sh:.012})} ]}[VAR];
+SHOTS.push({t:E0,sun:SHOTS.at(-1).sun,cover:.61,R:8.5,K:.72,floor:VAR==="b"?1:0});
+const END={a:{az:2.55,el:.30,vis:8.4,f:50},b:{az:-.62,el:.24,vis:8.8,f:36},c:{az:1.35,el:.22,vis:8.6,f:42}}[VAR];
+const shot=t=>{let k=0;SHOTS.forEach((s,i)=>{if(t>=s.t)k=i});return k}, endOf=k=>k+1<SHOTS.length?SHOTS[k+1].t:DUR+9;
+const DL=[.8,.4,0], open=(i,t)=>1-S5((t-E0-.5-DL[i])/4.2), sweep=(i,t)=>S5((t-E0-1.0-DL[i])/3.7);
+function pose(i,t,k,now=t){ const S=SHOTS[k],s=dist(Math.max(0,t))+Math.min(0,t)*BASE; t=Math.max(t,S.t); const u=t-S.t; wv=weave(now); let a,o=1;
+  if(S.slot)a=S.slot(i,u); else {o=open(i,t); const F=FIN[i],q=VEE[i],oy=1-S5((t-E0-1.0-DL[i])/4.0); a=[F.x+(q[0]-F.x)*o,F.y+(q[1]-F.y)*oy+[1.25,.45,-.2][i]*Math.pow(Math.sin(PI*Math.pow(oy,.8)),1.2),q[2]*o+[.42,.2,0][i]*Math.sin(PI*o)+n1(t*.8,i)*.12*o,0]; const w=o-open(i,t+.12); a[3]=-Math.sign(q[0])*w*3.4}
+  const p=on(V(a[0],a[1],a[2]),s), d=dv(s-a[1]); return {p,roll:1.0*Math.tanh(d2(s-a[1])*30)+(a[3]||0)+n1(t*1.1,i*2)*.045*o,pitch:-Math.atan(d[1])+n1(t,i+7)*.015*o,yaw:Math.atan(d[0])} }
+function camera(t,k){ const S=SHOTS[k],s=dist(t); wv=weave(t); cam.up.set(0,0,1);
+  if(S.cam){ const u=t-S.t,c=S.cam(u,u/(endOf(k)-S.t)),j=c.sh||0; if(c.sph){const [az,el,D,x,y,z]=c.sph; cam.up.set(-Math.sin(az)*Math.sin(el),Math.cos(az)*Math.sin(el),Math.cos(el)).negate(); cam.position.set(x+D*Math.sin(az)*Math.cos(el),y-D*Math.cos(az)*Math.cos(el),z+D*Math.sin(el)); cam.lookAt(x,y,z); S.sunD=V(x,y,z).sub(cam.position).normalize()}
+    else {const L=on(V(...c.l),s); cam.position.copy(on(V(...c.p),s)); cam.position.x+=n1(t*7,1)*j; cam.position.z+=n1(t*8,4)*j; cam.lookAt(L.x+n1(t*.9,5)*.10,L.y,L.z+n1(t*.8,6)*.08); const y=c.p[1]; cam.rotateZ(-Math.tanh(d2(s-y)*30)*c.r*(c.p[1]<c.l[1]?-1:1))} cam.fov=c.f }
+  else { // one unbroken move: from the chase up and over, until the formation is seen from straight above
+    const x=S5((t-E0+.35)/5.6),x0=S5(.35/5.6),e=(x-x0)/(1-x0), az=END.az*(1-S5((t-E0)/5.5)),el=mix(END.el,PI/2,S5((t-E0+.5)/5.2)), fin=2*78.75*2/74/.62, vis=mix(END.vis,fin,S5((t-E0-1.4)/4.2))+3.0*Math.pow(Math.sin(PI*cl((t-E0)/5.3)),1.3), f=mix(END.f,14,S5((t-E0-.2)/5.2)), E=[0,1,2].map(i=>pose(i,t,k)), hi=Math.max(...E.map((o,i)=>o.p.y+pieces[i].len/2)), lo=Math.min(...E.map((o,i)=>o.p.y-pieces[i].len/2)), wy=S5((t-E0-.3)/3), need=(hi-lo)/.744*1.14*wy, hh=Math.max(.4-Math.abs(vis-need),0)/.4, V2=Math.max(vis,need)+hh*hh*.1, D=V2/2/Math.tan(f*PI/360);
+    cam.up.set(-Math.sin(az)*Math.sin(el),Math.cos(az)*Math.sin(el),Math.cos(el)); cam.position.set(D*Math.sin(az)*Math.cos(el),-D*Math.cos(az)*Math.cos(el),D*Math.sin(el)); const q=(1-e); const cy=(hi+lo)/2*wy; cam.position.y+=cy; cam.lookAt(0,cy,0); cam.fov=f }
+  cam.updateProjectionMatrix() }
+
+const Eu=new T.Euler(), qa=new T.Quaternion(), A=V(0,0,0),B=V(0,0,0),S_=V(0,0,0);
+function setJets(t,k){ camera(t,k); cam.updateMatrixWorld(); const last=k===SHOTS.length-1;
+  jets.forEach((J,i)=>{const D=J.userData,o=pose(i,t,k),m=last?sweep(i,t):0; J.position.copy(o.p); J.rotation.set(o.pitch,o.roll,o.yaw); D.mt.uniforms.m.value=m; const a=m*PI/2,tx=mix(D.p.tipB[0],D.p.tipA[0],1-Math.cos(a)),ty=mix(D.p.tipB[1],D.p.tipA[1],Math.sin(a)),pw=last?1-S5((t-E0-1.6)/3):1;
+    D.trail.forEach((r,s)=>strip(r,[(s?1:-1)*tx,ty,0],i,t,k,15,.026,(.34+.5*cl(Math.abs(o.roll)))*pw,true)); D.burn.forEach((r,s)=>strip(r,[(s?1:-1)*.385,.52,.05],i,t,k,1.5,.11,.55*(1-S5((m-.02)/.35)),false))});
+  scene.updateMatrixWorld()}
+function strip(r,loc,i,t,k,L,w,p,trail){const N=r.userData.N,P=r.geometry.attributes.position,pts=[]; r.visible=p>.003; if(!r.visible)return; const p0=(wv=weave(t),pth(dist(t))), sp=speed(t);
+  for(let j=0;j<N;j++){const d=j/(N-1)*L, tt=trail?t-d/sp:t, o=pose(i,tt,k,t); A.set(...loc).applyQuaternion(qa.setFromEuler(Eu.set(o.pitch,o.roll,o.yaw,"ZXY"))).add(o.p); if(trail){const a=pth(dist(t)-d); A.x+=a[0]-p0[0]; A.z+=a[1]-p0[1]; A.y+=d} else {S_.set(0,d,0).applyQuaternion(qa);A.add(S_)} pts.push(A.clone())}
+  for(let j=0;j<N;j++){const a=pts[Math.max(0,j-1)],b=pts[Math.min(N-1,j+1)]; S_.subVectors(b,a); B.subVectors(cam.position,pts[j]); S_.cross(B).normalize().multiplyScalar(w*(1+(trail?6:1.5)*j/(N-1))); P.setXYZ(j*2,pts[j].x-S_.x,pts[j].y-S_.y,pts[j].z-S_.z); P.setXYZ(j*2+1,pts[j].x+S_.x,pts[j].y+S_.y,pts[j].z+S_.z)} P.needsUpdate=true; r.material.uniforms.pow_.value=p}
+
+'''+p+r'''
+export function render(f){ const t0=f/FPS,k=shot(t0),S=SHOTS[k],last=k===SHOTS.length-1; let a=0; R.setRenderTarget(acc[0]); R.setClearColor(0,1); R.clear();
+  const settle=ss(SET-2.9,SET-.5,t0), sub=t0>SET+.3?Math.max(2,SUB>>1):(VAR==="a"&&t0>.5&&t0<1.8)?SUB*2:SUB;
+  envT.value=last?(t0-DUR)/LOOP:.12+t0*.03; dim.value=S.disc?.04:1; chrome.value=S5((t0-SET+3.1)/3.0); gleam.value=!last?-99:mix(-9,0,0)+mix(-9,8,ss(SET-.45,SET+1.7,t0));
+  for(let s=0;s<sub;s++){ const t=Math.min(t0+(s+.5)/sub*.5/FPS,endOf(k)-1e-3); setJets(t,k);
+    const jx=((s*.7549)%1-.5)/W*2,jy=((s*.5698)%1-.5)/Hh*2; cam.projectionMatrix.elements[8]+=jx; cam.projectionMatrix.elements[9]+=jy; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    const sd=S.sun?V(...S.sun).normalize():S.sunD.clone(); if(last)sd.lerp(V(.5,.35,.75).normalize(),S5((t-E0)/4)).normalize(); sunV.value.copy(sd).transformDirection(cam.matrixWorldInverse); upV.value.set(0,0,1).transformDirection(cam.matrixWorldInverse);
+    R.setRenderTarget(jr); R.setClearColor(0,0); R.clear(); R.render(scene,cam); R.render(glow,cam);
+    const u=cloud.uniforms,e=last?S5((t-E0-.6)/3.2):0, cutP=SHOTS.slice(1,-1).reduce((q,c)=>q+Math.exp(-Math.pow((t-c.t)/.10,2)),0); u.iP.value.copy(cam.projectionMatrixInverse); u.cM.value.copy(cam.matrixWorld); u.cp.value.copy(cam.position); u.sun.value.copy(sd); u.scr.value=dist(t); u.wv.value=weave(t); u.seed.value=f*7+s; u.settle.value=settle; u.t.value=(t0-DUR)/LOOP;
+    u.cover.value=mix(S.cover,.68,e); u.disc.value=S.disc||0; u.floor_.value=(S.floor||0)*(1-e); u.topC.value=e*1.2; u.clearR.value=S.R; u.clearK.value=S.K*(1-.85*Math.min(1,cutP))*(1-e*.6); u.nearC.value=last?mix(.3,Math.max(.3,cam.position.length()-7),S5((t-E0-1)/2.4)):.25; u.dens.value=last?1-ss(SET-2.2,SET-.2,t):(S.dens||1); u.haze.value=S.disc?.002:mix(.028,.006,e); u.valK.value=mix(S.val||.92,.70,e); u.airD.value=Math.min(...jets.map(J=>J.position.distanceTo(cam.position)))+1; u.airK.value=S.disc?0:Math.min(1,.05+cutP*.9);
+    run(cloud,cr); comp.uniforms.P.value=acc[a].texture; comp.uniforms.w.value=1/sub; run(comp,acc[1-a]); a=1-a }
+  bright.uniforms.A.value=acc[a].texture; run(bright,bl[0]); const Bl=(s,d,x,y)=>{blur.uniforms.A.value=s.texture;blur.uniforms.d.value.set(x,y);run(blur,d)}; Bl(bl[0],bl[1],1/bl[0].width,0);Bl(bl[1],bl[0],0,1/bl[0].height); Bl(bl[0],bl[3],1/bl[2].width,0);Bl(bl[3],bl[2],0,1/bl[2].height); Bl(bl[2],bl[3],1.6/bl[2].width,0);Bl(bl[3],bl[2],0,1.6/bl[2].height);
+  const p=post.uniforms; p.A.value=acc[a].texture;p.B.value=bl[0].texture;p.C.value=bl[2].texture;p.fr.value=f%997;p.vig.value=1-settle;p.exp_.value=mix(1.12,1,settle);p.white.value=0;p.fade.value=ss(0,.45,t0); p.bars.value=Math.max(0,(1-W/Hh/2.39)/2)*(1-S5((t0-SET+2.2)/2.4)); run(post,null)}
+'''
+open("film2.js","w",encoding="utf8").write(head+new+tail)
+h=open("index.html").read().replace("/film.js","/film2.js"); open("index2.html","w").write(h)
+m=open("shoot.mjs").read(); m=m.replace('u.pathname==="/"?"index.html"','u.pathname==="/"?(process.env.PAGE||"index.html")'); open("shoot.mjs","w").write(m)
