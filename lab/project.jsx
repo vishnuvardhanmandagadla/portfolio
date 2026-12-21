@@ -197,7 +197,7 @@ function Layer({ L, onOpened, onBack, onNext }) {
     const n = el.current;
     let lenis, raf;
     if (!reduced() && !touch()) {
-      lenis = new Lenis({ wrapper: n, content: n.firstElementChild, duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+      lenis = new Lenis({ wrapper: n, content: n.firstElementChild, duration: 1.6, wheelMultiplier: 0.85, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
     }
     const loop = t => {
       lenis?.raf(t);

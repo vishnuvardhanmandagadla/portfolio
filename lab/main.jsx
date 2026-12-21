@@ -745,7 +745,7 @@ const SITE_NAV = [["work", "WORK"], ["method", "METHOD"], ["about", "ABOUT"]];
 function useLenis() {
   useEffect(() => {
     if (reduced() || touch()) return;
-    const lenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, anchors: true });
+    const lenis = new Lenis({ duration: 1.6, wheelMultiplier: 0.85, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, anchors: true });
     window.__lenis = lenis;
     let raf;
     const loop = t => { lenis.raf(t); raf = requestAnimationFrame(loop); };
