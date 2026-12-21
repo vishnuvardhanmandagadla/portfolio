@@ -1,9 +1,10 @@
 # Logo film
 
-Three short films in which the logo's three pieces are B-2 style flying wings that fly through orange grain clouds and settle into the logo.
+Short films in which the logo's three pieces are B-2 style flying wings that fly through orange grain clouds and settle into the logo.
 
 | Film | Story |
 |---|---|
+| **`videos/logo-film-eclipse-final-web.mp4`** | The main film: clouds, a sun crossing, a chase, then an eclipse closes behind the formation and it becomes the logo |
 | `videos/logo-film-b2-a-canyon-web.mp4` | The camera chases the formation through a cloud canyon |
 | `videos/logo-film-b2-b-eclipse-web.mp4` | Silhouettes cross a giant sun |
 | `videos/logo-film-b2-c-hunter-web.mp4` | The orange aircraft hunts the two silver ones |
@@ -21,4 +22,7 @@ python assets.py      # logo meshes and cloud volume
 python assets2.py     # aircraft form on the same meshes
 python build2.py      # writes film2.js
 bash final2.sh        # renders all three in full HD
+
+python build3.py      # writes film3.js, the main film
+bash final3.sh        # score.py + full-HD render of the main film
 ```

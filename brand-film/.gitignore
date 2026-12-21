@@ -6,4 +6,5 @@ ident/pieces*.json
 ident/b2.json
 ident/b2-preview.png
 logo-film-b2-*.mp4
+logo-film-eclipse-*.mp4
 !videos/*.mp4
